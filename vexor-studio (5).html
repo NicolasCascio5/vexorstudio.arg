@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vexor Studio — Páginas web que venden</title>
+<meta name="description" content="Vexor Studio crea páginas web profesionales que generan clientes reales. Diseño premium, resultados concretos, precios accesibles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════ */
+:root{
+  --bg:       #080B18;
+  --bg2:      #0E1225;
+  --surface:  #141829;
+  --surface2: #1C2138;
+  --violet:   #7C3AED;
+  --violet2:  #9B5CF6;
+  --violet3:  #C4B5FD;
+  --cyan:     #00D4FF;
+  --cyan2:    #67E8F9;
+  --white:    #F5F5F0;
+  --cream:    #E2E2DC;
+  --muted:    #6B7280;
+  --muted2:   #9CA3AF;
+  --border:   rgba(124,58,237,0.15);
+  --border2:  rgba(0,212,255,0.12);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:'DM Sans',sans-serif;font-weight:400;overflow-x:hidden;line-height:1.6}
+
+/* ── CURSOR ── */
+#vx-cur{width:10px;height:10px;background:var(--violet2);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .15s,background .2s}
+#vx-ring{width:38px;height:38px;border:1.5px solid rgba(124,58,237,.4);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .2s,height .2s,opacity .2s}
+body:has(a:hover) #vx-cur,body:has(button:hover) #vx-cur{transform:translate(-50%,-50%) scale(2.5);background:var(--cyan)}
+body:has(a:hover) #vx-ring,body:has(button:hover) #vx-ring{width:56px;height:56px;opacity:.2;border-color:var(--cyan)}
+
+/* ── LOADER ── */
+#vx-loader{position:fixed;inset:0;background:var(--bg);z-index:9000;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease,visibility .6s}
+#vx-loader.out{opacity:0;visibility:hidden;pointer-events:none}
+.loader-inner{text-align:center}
+.loader-logo{font-family:'Space Grotesk',sans-serif;font-size:2.5rem;font-weight:700;letter-spacing:-.04em;margin-bottom:1.5rem}
+.loader-logo span{background:linear-gradient(135deg,var(--violet2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.loader-line{width:200px;height:2px;background:var(--surface2);border-radius:2px;overflow:hidden;margin:0 auto}
+.loader-fill{height:100%;background:linear-gradient(90deg,var(--violet),var(--cyan));width:0;animation:loadFill 1.4s ease forwards}
+@keyframes loadFill{to{width:100%}}
+
+/* ── HEADER ── */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  padding:0 5vw;height:68px;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:background .4s,border .4s;
+}
+header.scrolled{background:rgba(8,11,24,.92);backdrop-filter:blur(24px);border-bottom:1px solid var(--border)}
+.hdr-logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.3rem;letter-spacing:-.04em;text-decoration:none;display:flex;align-items:center;gap:.5rem}
+.hdr-logo .vx{background:linear-gradient(135deg,var(--violet2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hdr-logo .studio{color:var(--muted2);font-weight:400;font-size:1rem}
+.hdr-nav{display:flex;gap:.25rem;align-items:center}
+.hdr-a{color:var(--muted2);text-decoration:none;font-size:.82rem;font-weight:500;padding:6px 12px;border-radius:6px;transition:all .2s;cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif}
+.hdr-a:hover{color:var(--white);background:rgba(124,58,237,.1)}
+.hdr-cta{background:var(--violet);color:var(--white);border:none;padding:9px 22px;border-radius:8px;font-size:.82rem;font-weight:600;cursor:none;transition:all .2s;text-decoration:none;font-family:'DM Sans',sans-serif;letter-spacing:.01em}
+.hdr-cta:hover{background:var(--violet2);transform:translateY(-1px);box-shadow:0 4px 20px rgba(124,58,237,.4)}
+.hdr-mob{display:none;background:none;border:none;cursor:none;flex-direction:column;gap:5px;padding:6px}
+.hdr-mob span{display:block;width:22px;height:1.5px;background:var(--cream);transition:all .3s}
+
+/* ── FUNNEL PROGRESS BAR ── */
+.funnel-track{
+  position:fixed;top:68px;left:0;right:0;z-index:499;
+  height:3px;background:var(--surface2);
+  display:none;
+}
+.funnel-fill{height:100%;background:linear-gradient(90deg,var(--violet),var(--cyan));width:0;transition:width .4s ease}
+header.scrolled + .funnel-track{display:block}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:120px 5vw 80px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.hero-grid-bg{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(124,58,237,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(124,58,237,.06) 1px,transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%);
+  pointer-events:none;
+}
+.hero-glow{position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:700px;height:500px;background:radial-gradient(ellipse,rgba(124,58,237,.18) 0%,transparent 65%);pointer-events:none}
+.hero-glow2{position:absolute;bottom:-50px;right:-100px;width:400px;height:400px;background:radial-gradient(ellipse,rgba(0,212,255,.08) 0%,transparent 70%);pointer-events:none}
+
+.hero-content{position:relative;z-index:2;max-width:860px}
+
+.hero-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.25);
+  color:var(--violet3);font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  padding:6px 16px;border-radius:100px;margin-bottom:2rem;
+}
+.hero-pill::before{content:'';width:6px;height:6px;background:var(--cyan);border-radius:50%;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+.hero-h1{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(2.8rem,7vw,6rem);
+  font-weight:700;line-height:.95;letter-spacing:-.04em;
+  margin-bottom:1.5rem;
+}
+.hero-h1 .line1{display:block;color:var(--white)}
+.hero-h1 .line2{
+  display:block;
+  background:linear-gradient(135deg,var(--violet2) 20%,var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero-h1 .line3{display:block;color:var(--white)}
+
+.hero-sub{
+  font-size:clamp(1rem,2vw,1.15rem);color:var(--muted2);
+  max-width:520px;margin:0 auto 2.5rem;line-height:1.75;font-weight:300;
+}
+.hero-sub strong{color:var(--cream);font-weight:500}
+
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:4rem}
+.btn-primary{
+  background:linear-gradient(135deg,var(--violet),var(--violet2));
+  color:white;border:none;padding:15px 36px;border-radius:10px;
+  font-size:.92rem;font-weight:600;cursor:none;transition:all .25s;text-decoration:none;
+  font-family:'DM Sans',sans-serif;box-shadow:0 0 32px rgba(124,58,237,.3);
+  display:inline-block;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 48px rgba(124,58,237,.5)}
+.btn-ghost{
+  background:transparent;color:var(--cream);border:1.5px solid rgba(255,255,255,.15);
+  padding:15px 36px;border-radius:10px;font-size:.92rem;font-weight:500;
+  cursor:none;transition:all .25s;text-decoration:none;font-family:'DM Sans',sans-serif;display:inline-block;
+}
+.btn-ghost:hover{border-color:var(--violet2);color:var(--violet3)}
+
+.hero-trust{
+  display:flex;gap:2.5rem;justify-content:center;flex-wrap:wrap;
+  padding-top:3rem;border-top:1px solid var(--border);
+}
+.trust-item{text-align:center}
+.trust-num{font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;line-height:1}
+.trust-num .accent{background:linear-gradient(135deg,var(--violet2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.trust-label{font-size:.72rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:.3rem}
+
+/* ── SECTION COMMONS ── */
+.section{padding:7rem 5vw;position:relative}
+.section-eyebrow{
+  font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600;
+  color:var(--cyan);margin-bottom:1rem;
+  display:flex;align-items:center;gap:.75rem;
+}
+.section-eyebrow::before{content:'';width:24px;height:1.5px;background:var(--cyan)}
+.section-h{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(2rem,4vw,3.2rem);font-weight:700;letter-spacing:-.03em;
+  line-height:1.05;margin-bottom:1rem;
+}
+.section-h em{font-style:normal;background:linear-gradient(135deg,var(--violet2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.section-sub{color:var(--muted2);font-size:.95rem;max-width:560px;line-height:1.75;margin-bottom:3.5rem;font-weight:300}
+
+/* ── FUNNEL STEP INDICATOR ── */
+.funnel-step{
+  display:inline-flex;align-items:center;gap:.6rem;
+  background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);
+  color:var(--violet3);font-size:.68rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  padding:4px 14px 4px 10px;border-radius:100px;margin-bottom:1rem;
+}
+.funnel-step .step-dot{width:18px;height:18px;background:var(--violet);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:800;color:white;flex-shrink:0}
+
+/* ── PROBLEM SECTION ── */
+.problem-section{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.problems-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem}
+.problem-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:2rem;
+  position:relative;transition:all .3s;
+}
+.problem-card:hover{border-color:rgba(124,58,237,.3);transform:translateY(-2px)}
+.problem-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:14px 14px 0 0;background:linear-gradient(90deg,var(--violet),var(--cyan));opacity:0;transition:opacity .3s}
+.problem-card:hover::before{opacity:1}
+.prob-icon{font-size:2rem;margin-bottom:1rem}
+.prob-title{font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:600;margin-bottom:.5rem;color:var(--white)}
+.prob-text{font-size:.85rem;color:var(--muted2);line-height:1.7}
+
+/* ── SOLUTION SECTION ── */
+.solution-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+.solution-visual{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:2.5rem;position:relative;overflow:hidden;
+}
+.solution-visual::before{
+  content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;
+  background:radial-gradient(circle,rgba(124,58,237,.15),transparent 70%);
+}
+.sol-items{display:flex;flex-direction:column;gap:1.25rem}
+.sol-item{
+  display:flex;gap:1rem;align-items:flex-start;
+  padding:1.25rem;background:var(--bg2);border:1px solid var(--border);border-radius:10px;
+  transition:border-color .25s;
+}
+.sol-item:hover{border-color:rgba(0,212,255,.2)}
+.sol-check{
+  width:28px;height:28px;background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.25);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:var(--cyan);font-size:.7rem;font-weight:800;flex-shrink:0;margin-top:.1rem;
+}
+.sol-text strong{display:block;font-size:.88rem;font-weight:600;color:var(--cream);margin-bottom:.2rem}
+.sol-text span{font-size:.8rem;color:var(--muted2);line-height:1.6}
+
+/* ── PORTFOLIO ── */
+.portfolio-section{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.portfolio-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:2.5rem}
+.ptab{
+  background:none;border:1px solid var(--border);color:var(--muted2);
+  padding:7px 18px;border-radius:100px;font-size:.78rem;font-weight:500;
+  cursor:none;transition:all .2s;font-family:'DM Sans',sans-serif;
+}
+.ptab:hover{border-color:var(--violet);color:var(--violet3)}
+.ptab.on{background:rgba(124,58,237,.15);border-color:var(--violet);color:var(--white)}
+.portfolio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1.5rem}
+.port-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;
+  transition:all .35s;cursor:none;
+}
+.port-card:hover{border-color:rgba(124,58,237,.4);transform:translateY(-4px);box-shadow:0 20px 60px rgba(0,0,0,.4),0 0 40px rgba(124,58,237,.08)}
+.port-preview{
+  height:200px;display:flex;align-items:center;justify-content:center;
+  font-size:6rem;position:relative;overflow:hidden;
+}
+.port-preview::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,var(--surface));pointer-events:none}
+.port-overlay{
+  position:absolute;inset:0;background:rgba(8,11,24,.85);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .3s;flex-direction:column;gap:.75rem;
+}
+.port-card:hover .port-overlay{opacity:1}
+.port-view-btn{
+  background:var(--violet);color:white;border:none;padding:9px 22px;border-radius:8px;
+  font-size:.8rem;font-weight:600;cursor:none;font-family:'DM Sans',sans-serif;transition:all .2s;
+}
+.port-view-btn:hover{background:var(--violet2)}
+.port-body{padding:1.5rem}
+.port-cat{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);font-weight:600;margin-bottom:.4rem}
+.port-name{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:600;margin-bottom:.4rem}
+.port-desc{font-size:.8rem;color:var(--muted2);line-height:1.6;margin-bottom:1rem}
+.port-tags{display:flex;gap:.4rem;flex-wrap:wrap}
+.port-tag{font-size:.65rem;background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.2);color:var(--violet3);padding:2px 8px;border-radius:4px;font-weight:600}
+.port-empty{text-align:center;padding:3rem;color:var(--muted);grid-column:1/-1;font-size:.9rem}
+
+/* ── PROCESS SECTION ── */
+.process-steps{display:flex;flex-direction:column;gap:0;max-width:700px;margin:0 auto}
+.proc-item{
+  display:grid;grid-template-columns:60px 1fr;gap:0;
+  position:relative;
+}
+.proc-item:not(:last-child) .proc-line{
+  position:absolute;left:29px;top:56px;bottom:0;width:2px;
+  background:linear-gradient(to bottom,var(--violet),rgba(124,58,237,.1));
+  z-index:0;
+}
+.proc-left{display:flex;flex-direction:column;align-items:center;padding-top:1.2rem;position:relative;z-index:1}
+.proc-num{
+  width:40px;height:40px;border-radius:50%;
+  background:rgba(124,58,237,.15);border:1.5px solid var(--violet);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Space Grotesk',sans-serif;font-size:.85rem;font-weight:700;color:var(--violet3);
+}
+.proc-right{padding:1.2rem 0 2.5rem 2rem}
+.proc-time{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);font-weight:600;margin-bottom:.3rem}
+.proc-title{font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:600;margin-bottom:.4rem;color:var(--white)}
+.proc-desc{font-size:.85rem;color:var(--muted2);line-height:1.7}
+.proc-badge{display:inline-flex;align-items:center;gap:4px;margin-top:.5rem;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.18);color:var(--cyan2);font-size:.65rem;font-weight:600;padding:3px 10px;border-radius:100px;letter-spacing:.08em;text-transform:uppercase}
+
+/* ── PRICING ── */
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem;max-width:1000px;margin:0 auto}
+.price-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;
+  transition:all .3s;position:relative;
+}
+.price-card:hover{border-color:rgba(124,58,237,.35);transform:translateY(-3px)}
+.price-card.featured{
+  border-color:rgba(124,58,237,.4);
+  background:linear-gradient(135deg,var(--surface),rgba(124,58,237,.05));
+}
+.price-card.featured::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  border-radius:16px 16px 0 0;
+  background:linear-gradient(90deg,var(--violet),var(--cyan));
+}
+.price-popular{position:absolute;top:1.25rem;right:1.25rem;background:var(--cyan);color:var(--bg);font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:100px}
+.price-tier{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);margin-bottom:.5rem}
+.price-name{font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:1rem}
+.price-amount{font-family:'Space Grotesk',sans-serif;font-size:2.2rem;font-weight:700;color:var(--white);line-height:1;margin-bottom:.2rem}
+.price-amount .curr{font-size:1rem;color:var(--cyan);vertical-align:super}
+.price-ars{font-size:.78rem;color:var(--muted);margin-bottom:.3rem}
+.price-delivery{font-size:.75rem;color:var(--muted2);margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.price-features{list-style:none;display:flex;flex-direction:column;gap:.55rem;margin-bottom:2rem}
+.price-features li{font-size:.82rem;color:var(--muted2);display:flex;align-items:flex-start;gap:.5rem;line-height:1.45}
+.price-features li::before{content:'✓';color:var(--cyan);font-weight:700;flex-shrink:0}
+.price-btn{
+  width:100%;background:var(--violet);color:white;border:none;
+  padding:13px;border-radius:10px;font-size:.85rem;font-weight:600;
+  cursor:none;transition:all .25s;font-family:'DM Sans',sans-serif;
+}
+.price-btn:hover{background:var(--violet2);box-shadow:0 0 24px rgba(124,58,237,.4)}
+.price-card.featured .price-btn{background:linear-gradient(135deg,var(--violet),var(--violet2))}
+.price-maint{
+  background:linear-gradient(135deg,rgba(0,212,255,.06),rgba(124,58,237,.04));
+  border:1px solid rgba(0,212,255,.18);
+  border-radius:14px;padding:1.75rem 2rem;margin-top:1.5rem;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;max-width:1000px;margin-left:auto;margin-right:auto;
+}
+.maint-left strong{font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:700;display:block;margin-bottom:.3rem}
+.maint-left p{font-size:.82rem;color:var(--muted2)}
+.maint-price{font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:700;color:var(--cyan);white-space:nowrap}
+.maint-price span{font-size:.8rem;color:var(--muted2);font-weight:400}
+
+/* ── TESTIMONIALS ── */
+.testimonials-section{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem}
+.testi-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;
+  position:relative;transition:border-color .3s;
+}
+.testi-card:hover{border-color:rgba(124,58,237,.3)}
+.testi-stars{color:var(--cyan);font-size:.85rem;letter-spacing:2px;margin-bottom:1.2rem}
+.testi-quote{font-size:.9rem;color:var(--cream);line-height:1.75;margin-bottom:1.5rem;font-style:italic;font-weight:300}
+.testi-author{display:flex;align-items:center;gap:.75rem}
+.testi-avatar{width:40px;height:40px;border-radius:50%;background:var(--surface2);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.testi-name{font-size:.85rem;font-weight:600;color:var(--white)}
+.testi-role{font-size:.72rem;color:var(--muted);margin-top:2px}
+.testi-note{text-align:center;margin-top:2rem;font-size:.78rem;color:var(--muted);font-style:italic}
+
+/* ── CTA SECTION ── */
+.cta-section{padding:8rem 5vw;text-align:center;position:relative;overflow:hidden}
+.cta-section::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(124,58,237,.12) 0%,transparent 70%);pointer-events:none}
+.cta-section::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(124,58,237,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(124,58,237,.04) 1px,transparent 1px);background-size:50px 50px;mask-image:radial-gradient(ellipse 60% 60% at 50% 50%,black,transparent);pointer-events:none}
+.cta-content{position:relative;z-index:2}
+.cta-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);color:var(--cyan2);font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:5px 14px;border-radius:100px;margin-bottom:2rem}
+.cta-h{font-family:'Space Grotesk',sans-serif;font-size:clamp(2rem,5vw,4rem);font-weight:700;letter-spacing:-.04em;line-height:1;margin-bottom:1.5rem}
+.cta-h span{background:linear-gradient(135deg,var(--violet2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.cta-sub{color:var(--muted2);font-size:1rem;max-width:480px;margin:0 auto 2.5rem;font-weight:300;line-height:1.7}
+.cta-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:3rem}
+.btn-cta-wa{
+  background:linear-gradient(135deg,#25D366,#128C7E);
+  color:white;border:none;padding:16px 36px;border-radius:10px;
+  font-size:.92rem;font-weight:600;cursor:none;transition:all .25s;
+  text-decoration:none;display:inline-flex;align-items:center;gap:.5rem;font-family:'DM Sans',sans-serif;
+}
+.btn-cta-wa:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(37,211,102,.3)}
+.btn-cta-mail{
+  background:transparent;color:var(--cream);border:1.5px solid rgba(255,255,255,.15);
+  padding:16px 36px;border-radius:10px;font-size:.92rem;font-weight:500;
+  cursor:none;transition:all .25s;text-decoration:none;display:inline-flex;align-items:center;gap:.5rem;font-family:'DM Sans',sans-serif;
+}
+.btn-cta-mail:hover{border-color:var(--violet2);color:var(--violet3)}
+.cta-urgency{
+  background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.15);
+  border-radius:12px;padding:1.25rem 2rem;display:inline-block;
+  font-size:.82rem;color:var(--cyan2);max-width:500px;
+}
+.cta-urgency strong{color:var(--cyan);font-weight:700}
+
+/* ── CONTACT SECTION ── */
+.contact-section{background:var(--bg2);border-top:1px solid var(--border);padding:7rem 5vw}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start;max-width:1000px;margin:0 auto}
+.contact-info-cards{display:flex;flex-direction:column;gap:1rem}
+.contact-info-card{
+  display:flex;align-items:flex-start;gap:1rem;
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem;
+  text-decoration:none;transition:all .25s;
+}
+.contact-info-card:hover{border-color:rgba(124,58,237,.35);transform:translateX(4px)}
+.cic-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.cic-icon.violet{background:rgba(124,58,237,.12)}
+.cic-icon.green{background:rgba(37,211,102,.1)}
+.cic-icon.cyan{background:rgba(0,212,255,.1)}
+.cic-label{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.2rem}
+.cic-value{font-size:.9rem;font-weight:600;color:var(--white)}
+.cic-sub{font-size:.75rem;color:var(--muted2);margin-top:.1rem}
+
+/* FORM */
+.contact-form-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2.5rem}
+.form-title{font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:700;margin-bottom:.3rem}
+.form-subtitle{font-size:.82rem;color:var(--muted2);margin-bottom:2rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.form-group{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1rem}
+.form-group label{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);font-weight:500}
+.form-control{
+  background:var(--bg2);border:1.5px solid var(--border);color:var(--white);
+  padding:12px 14px;border-radius:8px;font-size:.88rem;font-family:'DM Sans',sans-serif;
+  outline:none;width:100%;transition:border-color .2s;
+}
+.form-control:focus{border-color:var(--violet)}
+.form-control::placeholder{color:var(--muted);opacity:.6}
+select.form-control{cursor:pointer}
+.form-control option{background:var(--bg2)}
+.form-submit{
+  width:100%;background:linear-gradient(135deg,var(--violet),var(--violet2));
+  color:white;border:none;padding:14px;border-radius:10px;
+  font-size:.9rem;font-weight:700;cursor:none;transition:all .25s;
+  font-family:'DM Sans',sans-serif;letter-spacing:.02em;margin-top:.5rem;
+}
+.form-submit:hover{transform:translateY(-1px);box-shadow:0 8px 32px rgba(124,58,237,.4)}
+.form-ok{display:none;text-align:center;padding:2.5rem 1rem}
+.form-ok .ok-icon{font-size:3rem;margin-bottom:1rem}
+.form-ok h4{font-family:'Space Grotesk',sans-serif;font-size:1.1rem;color:var(--cyan);margin-bottom:.5rem}
+.form-ok p{font-size:.85rem;color:var(--muted2);line-height:1.7}
+
+/* ── FOOTER ── */
+footer{border-top:1px solid var(--border);padding:4rem 5vw 2rem}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:4rem;margin-bottom:3rem}
+.footer-brand .logo-f{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.4rem;letter-spacing:-.04em;display:block;margin-bottom:1rem;text-decoration:none}
+.logo-f .vx{background:linear-gradient(135deg,var(--violet2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-f .studio{color:var(--muted2);font-weight:400;font-size:1rem}
+.footer-brand p{font-size:.83rem;color:var(--muted);line-height:1.8;max-width:280px;margin-bottom:1.5rem}
+.footer-badge{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.18);
+  color:var(--violet3);font-size:.72rem;padding:5px 12px;border-radius:6px;font-weight:500;
+}
+.footer-col h4{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cream);margin-bottom:1.25rem;font-weight:600}
+.footer-col a{display:block;color:var(--muted);text-decoration:none;font-size:.83rem;margin-bottom:.6rem;transition:color .2s}
+.footer-col a:hover{color:var(--violet3)}
+.footer-bottom{border-top:1px solid var(--border);padding-top:1.75rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.footer-bottom p{font-size:.75rem;color:var(--muted)}
+.footer-bottom .powered{font-size:.72rem;color:var(--muted);display:flex;align-items:center;gap:.4rem}
+.powered-dot{width:5px;height:5px;background:var(--violet);border-radius:50%;animation:blink 2s infinite}
+
+/* ── MOBILE NAV DRAWER ── */
+.mob-nav{position:fixed;top:0;right:0;bottom:0;width:280px;background:var(--bg2);border-left:1px solid var(--border);z-index:600;transform:translateX(100%);transition:transform .35s ease;padding:5.5rem 2rem 2rem;display:flex;flex-direction:column;gap:1.25rem}
+.mob-nav.open{transform:translateX(0)}
+.mob-nav a{color:var(--muted2);text-decoration:none;font-size:.9rem;font-weight:500;transition:color .2s}
+.mob-nav a:hover{color:var(--violet3)}
+.mob-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:550;opacity:0;pointer-events:none;transition:opacity .3s}
+.mob-overlay.open{opacity:1;pointer-events:all}
+
+/* ── SCROLL REVEAL ── */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .65s ease,transform .65s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.rd1{transition-delay:.1s}.rd2{transition-delay:.18s}.rd3{transition-delay:.26s}.rd4{transition-delay:.34s}
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:0}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .hdr-nav{display:none}
+  .hdr-mob{display:flex}
+  .solution-grid{grid-template-columns:1fr;gap:3rem}
+  .contact-grid{grid-template-columns:1fr;gap:3rem}
+  .footer-grid{grid-template-columns:1fr;gap:2rem}
+  .form-row{grid-template-columns:1fr}
+  .hero-trust{gap:1.5rem}
+  .pricing-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .hero-h1{font-size:2.6rem}
+  .section{padding:5rem 4vw}
+  .portfolio-grid{grid-template-columns:1fr}
+  .testi-grid{grid-template-columns:1fr}
+  .cta-section{padding:5rem 4vw}
+}
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="vx-cur"></div>
+<div id="vx-ring"></div>
+
+<!-- Loader -->
+<div id="vx-loader">
+  <div class="loader-inner">
+    <div class="loader-logo"><span>Vexor</span> Studio</div>
+    <div class="loader-line"><div class="loader-fill"></div></div>
+  </div>
+</div>
+
+<!-- Mobile -->
+<div class="mob-overlay" id="mobOv" onclick="closeMob()"></div>
+<nav class="mob-nav" id="mobNav">
+  <a href="#problema" onclick="closeMob()">Por qué importa</a>
+  <a href="#solucion" onclick="closeMob()">Qué hacemos</a>
+  <a href="#portfolio" onclick="closeMob()">Portafolio</a>
+  <a href="#proceso" onclick="closeMob()">Cómo trabajamos</a>
+  <a href="#precios" onclick="closeMob()">Precios</a>
+  <a href="#contacto" onclick="closeMob()" style="color:var(--violet3);font-weight:600">Empezar ahora →</a>
+</nav>
+
+<!-- HEADER -->
+<header id="hdr">
+  <a href="#" class="hdr-logo"><span class="vx">Vexor</span><span class="studio">Studio</span></a>
+  <nav class="hdr-nav">
+    <a class="hdr-a" href="#problema">Por qué importa</a>
+    <a class="hdr-a" href="#solucion">Qué hacemos</a>
+    <a class="hdr-a" href="#portfolio">Portafolio</a>
+    <a class="hdr-a" href="#proceso">Proceso</a>
+    <a class="hdr-a" href="#precios">Precios</a>
+    <a class="hdr-cta" href="#contacto">Empezar →</a>
+  </nav>
+  <button class="hdr-mob" onclick="openMob()" aria-label="Menú"><span></span><span></span><span></span></button>
+</header>
+
+<!-- FUNNEL PROGRESS -->
+<div class="funnel-track" id="funnelTrack">
+  <div class="funnel-fill" id="funnelFill"></div>
+</div>
+
+<!-- ═══════ HERO ═══════ -->
+<section class="hero" id="inicio">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+
+  <div class="hero-content">
+    <div class="hero-pill">Diseño web de nivel internacional</div>
+    <h1 class="hero-h1">
+      <span class="line1">Tu negocio merece</span>
+      <span class="line2">una web que venda</span>
+      <span class="line3">de verdad.</span>
+    </h1>
+    <p class="hero-sub">
+      En <strong>Vexor Studio</strong> creamos páginas web de nivel internacional para negocios que quieren crecer.<br>
+      Diseño premium, resultados concretos y precios <strong>accesibles</strong>.
+    </p>
+    <div class="hero-btns">
+      <a href="#contacto" class="btn-primary">Quiero mi web ahora →</a>
+      <a href="#portfolio" class="btn-ghost">Ver trabajos</a>
+    </div>
+    <div class="hero-trust">
+      <div class="trust-item"><div class="trust-num"><span class="accent">100%</span></div><div class="trust-label">Diseño a medida</div></div>
+      <div class="trust-item"><div class="trust-num"><span class="accent">$150</span></div><div class="trust-label">Desde USD</div></div>
+      <div class="trust-item"><div class="trust-num"><span class="accent">3</span></div><div class="trust-label">Webs ya lanzadas</div></div>
+      <div class="trust-item"><div class="trust-num"><span class="accent">0</span></div><div class="trust-label">Clientes insatisfechos</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════ PROBLEMA ═══════ -->
+<section class="section problem-section" id="problema">
+  <div class="funnel-step reveal"><div class="step-dot">1</div>¿Te identificás con esto?</div>
+  <h2 class="section-h reveal">Tu negocio <em>existe</em>,<br>pero nadie lo encuentra.</h2>
+  <p class="section-sub reveal">En 2026, si no tenés presencia digital, perdés clientes todos los días frente a la competencia. Y no alcanza con solo tener Instagram.</p>
+
+  <div class="problems-grid">
+    <div class="problem-card reveal rd1">
+      <div class="prob-icon">📵</div>
+      <div class="prob-title">Sin web, sin credibilidad</div>
+      <div class="prob-text">El 78% de las personas busca online antes de ir a un negocio. Si no te encuentran, van a otro lugar. Sin web = clientes que se van a la competencia.</div>
+    </div>
+    <div class="problem-card reveal rd2">
+      <div class="prob-icon">🐢</div>
+      <div class="prob-title">Web vieja que espanta</div>
+      <div class="prob-text">Una web lenta, fea o de 2015 genera más desconfianza que no tener web. El 40% abandona si tarda más de 3 segundos en cargar.</div>
+    </div>
+    <div class="problem-card reveal rd3">
+      <div class="prob-icon">📱</div>
+      <div class="prob-title">Solo tenés Instagram</div>
+      <div class="prob-text">Instagram es alquilado. Si cambia el algoritmo o te hackean, perdés todo. Tu web es tuya, nadie te la puede quitar.</div>
+    </div>
+    <div class="problem-card reveal rd4">
+      <div class="prob-icon">💸</div>
+      <div class="prob-title">Las agencias cobran un dineral</div>
+      <div class="prob-text">Una agencia tradicional te cobra $2.000–$5.000 USD y tarda meses. En Vexor Studio entregamos resultados de ese nivel a una fracción del precio.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════ SOLUCIÓN ═══════ -->
+<section class="section" id="solucion">
+  <div class="funnel-step reveal"><div class="step-dot">2</div>La solución</div>
+  <div class="solution-grid">
+    <div>
+      <h2 class="section-h reveal">Webs que generan<br><em>clientes reales.</em></h2>
+      <p class="section-sub reveal" style="margin-bottom:2rem">No hacemos páginas para "tener presencia". Hacemos máquinas de captar clientes, diseñadas para que la persona que entre quiera contactarte.</p>
+      <a href="#precios" class="btn-primary reveal" style="display:inline-block">Ver precios y paquetes →</a>
+    </div>
+    <div class="solution-visual reveal rd1">
+      <div class="sol-items">
+        <div class="sol-item">
+          <div class="sol-check">✓</div>
+          <div class="sol-text"><strong>Diseño de nivel internacional</strong><span>Mismo nivel que las mejores agencias del mundo, al alcance de cualquier negocio.</span></div>
+        </div>
+        <div class="sol-item">
+          <div class="sol-check">✓</div>
+          <div class="sol-text"><strong>Entrega en tiempo récord</strong><span>No semanas, no meses. Tu negocio online antes de lo que imaginás.</span></div>
+        </div>
+        <div class="sol-item">
+          <div class="sol-check">✓</div>
+          <div class="sol-text"><strong>Carga rápida y mobile first</strong><span>Optimizada para Google y para el 90% que navega desde el celular.</span></div>
+        </div>
+        <div class="sol-item">
+          <div class="sol-check">✓</div>
+          <div class="sol-text"><strong>WhatsApp y reservas integrados</strong><span>El cliente llega a tu web y puede contactarte en 1 clic.</span></div>
+        </div>
+        <div class="sol-item">
+          <div class="sol-check">✓</div>
+          <div class="sol-text"><strong>Asesoramiento personalizado</strong><span>Entendemos tu negocio y lo trasladamos al diseño. No sos un número para nosotros.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════ PORTAFOLIO ═══════ -->
+<section class="section portfolio-section" id="portfolio">
+  <div class="funnel-step reveal"><div class="step-dot">3</div>Nuestro trabajo</div>
+  <h2 class="section-h reveal">Lo que <em>creamos</em></h2>
+  <p class="section-sub reveal">Cinco proyectos reales para rubros distintos. Hacé clic en "Ver demo" para verlo en vivo, sin salir de la página.</p>
+
+  <div class="portfolio-tabs reveal">
+    <button class="ptab on" onclick="filterPort('all',this)">Todos (5)</button>
+    <button class="ptab" onclick="filterPort('restaurante',this)">🍽️ Restaurante</button>
+    <button class="ptab" onclick="filterPort('ecommerce',this)">🛒 Ecommerce</button>
+    <button class="ptab" onclick="filterPort('estetica',this)">💆 Estética</button>
+    <button class="ptab" onclick="filterPort('profesional',this)">📊 Profesional</button>
+    <button class="ptab" onclick="filterPort('fitness',this)">💪 Fitness</button>
+  </div>
+
+  <div class="portfolio-grid" id="portGrid"></div>
+</section>
+
+<!-- DEMO MODAL -->
+<div id="demoModal" style="display:none;position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);align-items:center;justify-content:center;flex-direction:column;gap:1rem">
+  <div style="display:flex;align-items:center;justify-content:space-between;width:min(1100px,95vw);padding:0 .5rem">
+    <div>
+      <div id="modalTitle" style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.1rem;color:#F5F5F0"></div>
+      <div id="modalSub" style="font-size:.78rem;color:#6B7280;margin-top:2px"></div>
+    </div>
+    <button onclick="closeModal()" style="background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.3);color:#C4B5FD;width:40px;height:40px;border-radius:50%;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0">✕</button>
+  </div>
+  <iframe id="demoFrame" src="" style="width:min(1100px,95vw);height:80vh;border:1px solid rgba(124,58,237,.2);border-radius:12px;background:#080B18"></iframe>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══════ PROCESO ═══════ -->
+<section class="section" id="proceso">
+  <div class="funnel-step reveal"><div class="step-dot">4</div>Cómo trabajamos</div>
+  <h2 class="section-h reveal" style="text-align:center">De cero a online<br>en <em>tiempo récord.</em></h2>
+  <p class="section-sub reveal" style="text-align:center;margin-left:auto;margin-right:auto">Un proceso claro, sin sorpresas. Sabés en todo momento en qué etapa está tu proyecto.</p>
+
+  <div class="process-steps">
+    <div class="proc-item reveal">
+      <div class="proc-left"><div class="proc-num" style="font-size:.75rem;width:40px;height:40px;background:rgba(0,212,255,.12);border-color:var(--cyan);color:var(--cyan)">00</div><div class="proc-line"></div></div>
+      <div class="proc-right">
+        <div class="proc-time" style="color:var(--cyan)">Antes de empezar · Sin costo</div>
+        <div class="proc-title">Recibís una propuesta visual sin compromiso</div>
+        <div class="proc-desc">Antes de cualquier pago, te mostramos cómo quedaría tu web. Mandanos tu nombre y rubro por WhatsApp, y en 24hs tenés una previsualización real del diseño. Sin atarte a nada.</div>
+        <div><span class="proc-badge" style="background:rgba(0,212,255,.1);border-color:rgba(0,212,255,.25);color:var(--cyan2)">✨ 100% sin compromiso</span></div>
+      </div>
+    </div>
+    <div class="proc-item reveal rd1">
+      <div class="proc-left"><div class="proc-num">01</div><div class="proc-line"></div></div>
+      <div class="proc-right">
+        <div class="proc-time">Día 1 · 30 minutos</div>
+        <div class="proc-title">Charla de briefing</div>
+        <div class="proc-desc">Te contactamos por WhatsApp o videollamada. Te hacemos las preguntas correctas: qué hacés, a quién le vendés, qué colores y estilo te gustan, qué querés que haga el cliente cuando entra.</div>
+        <div><span class="proc-badge">🎙️ Por WhatsApp o Zoom</span></div>
+      </div>
+    </div>
+    <div class="proc-item reveal rd1">
+      <div class="proc-left"><div class="proc-num">02</div><div class="proc-line"></div></div>
+      <div class="proc-right">
+        <div class="proc-time">Días 1–2 · El diseño</div>
+        <div class="proc-title">Creación de tu web</div>
+        <div class="proc-desc">Usamos las mejores herramientas de diseño del mundo para construir tu web. El resultado tiene el mismo nivel que agencias que cobran 10 veces más.</div>
+        <div><span class="proc-badge">✦ Diseño de nivel internacional</span></div>
+      </div>
+    </div>
+    <div class="proc-item reveal rd2">
+      <div class="proc-left"><div class="proc-num">03</div><div class="proc-line"></div></div>
+      <div class="proc-right">
+        <div class="proc-time">Día 2 · Propuesta visual</div>
+        <div class="proc-title">Te mostramos tu primera propuesta de diseño</div>
+        <div class="proc-desc">Te mandamos el link de la propuesta visual por WhatsApp. Lo revisás desde el celular, nos decís qué te gusta, qué cambiarías: colores, textos, estilo. Tenés 2 rondas de ajustes incluidas.</div>
+        <div><span class="proc-badge">👀 Revisión por WhatsApp</span></div>
+      </div>
+    </div>
+    <div class="proc-item reveal rd3">
+      <div class="proc-left"><div class="proc-num">04</div></div>
+      <div class="proc-right">
+        <div class="proc-time">Entrega final 🎉</div>
+        <div class="proc-title">Tu web está online</div>
+        <div class="proc-desc">Publicamos tu web con tu dominio propio, te entregamos todo y te explicamos cómo compartirla. Tu negocio ya aparece en Google. ¿Resultado? Clientes que te llegan solos.</div>
+        <div><span class="proc-badge">🚀 Publicado y en vivo</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════ PRECIOS ═══════ -->
+<section class="section" id="precios" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  <div class="funnel-step reveal" style="justify-content:center"><div class="step-dot">5</div>Inversión</div>
+  <h2 class="section-h reveal" style="text-align:center">Precios <em>claros</em>,<br>sin sorpresas.</h2>
+  <p class="section-sub reveal" style="text-align:center;margin-left:auto;margin-right:auto;margin-bottom:3rem">Cotizamos en dólares, cobramos en pesos al cambio del día. Sin costos ocultos.</p>
+
+  <div class="pricing-grid">
+    <div class="price-card reveal rd1">
+      <div class="price-tier">Paquete Inicio</div>
+      <div class="price-name">Landing Profesional</div>
+      <div class="price-amount"><span class="curr">$</span>150 <small style="font-size:.9rem;color:var(--muted2);font-weight:400">USD</small></div>
+     
+      <div class="price-delivery">⚡ Entrega en tiempo récord</div>
+      <ul class="price-features">
+        <li>Hasta 6 secciones (inicio, servicios, galería, sobre mí, contacto)</li>
+        <li>Formulario de WhatsApp directo</li>
+        <li>Diseño 100% mobile</li>
+        <li>Publicación en hosting gratuito</li>
+        <li>1 ronda de revisiones</li>
+      </ul>
+      <button class="price-btn" onclick="selectPlan('Landing Profesional · $150 USD')">Quiero este →</button>
+    </div>
+
+    <div class="price-card featured reveal rd2">
+      <div class="price-popular">⭐ Más elegido</div>
+      <div class="price-tier">Paquete Principal</div>
+      <div class="price-name">Web Completa</div>
+      <div class="price-amount"><span class="curr">$</span>400 <small style="font-size:.9rem;color:var(--muted2);font-weight:400">USD</small></div>
+  
+      <div class="price-delivery">⚡ Entrega en tiempo récord</div>
+      <ul class="price-features">
+        <li>Web completa multi-sección con animaciones</li>
+        <li>Menú digital / catálogo de servicios interactivo</li>
+        <li>Sistema de reservas o turnos</li>
+        <li>Galería de fotos y trabajos</li>
+        <li>Integración WhatsApp + mapa de Google</li>
+        <li>Hosting + dominio incluido (1 año)</li>
+        <li>2 rondas de revisiones</li>
+      </ul>
+      <button class="price-btn" onclick="selectPlan('Web Completa · $400 USD')">Quiero este →</button>
+    </div>
+
+    <div class="price-card reveal rd3">
+      <div class="price-tier">Paquete Premium</div>
+      <div class="price-name">Web + Tienda Online</div>
+      <div class="price-amount"><span class="curr">$</span>900 <small style="font-size:.9rem;color:var(--muted2);font-weight:400">USD</small></div>
+   
+      <div class="price-delivery">⚡ Entrega cuidada, sin apuros</div>
+      <ul class="price-features">
+        <li>Todo lo del paquete Web Completa</li>
+        <li>Catálogo de productos con precios</li>
+        <li>Integración con MercadoPago</li>
+        <li>Panel para actualizar productos</li>
+        <li>Revisiones ilimitadas</li>
+        <li>1 mes de soporte post-entrega</li>
+      </ul>
+      <button class="price-btn" onclick="selectPlan('Web + Tienda Online · $900 USD')">Quiero este →</button>
+    </div>
+  </div>
+
+  <div class="price-maint reveal" style="margin-top:1.5rem">
+    <div class="maint-left">
+      <strong>💰 Mantenimiento mensual</strong>
+      <p>Actualización de textos y fotos · Hosting y dominio incluido · Soporte por WhatsApp</p>
+    </div>
+    <div class="maint-price">$45 USD <span>/ mes</span></div>
+  </div>
+</section>
+
+<!-- ═══════ TESTIMONIOS ═══════ -->
+<section class="section testimonials-section" id="testimonios">
+  <div class="funnel-step reveal"><div class="step-dot">6</div>Lo que dicen</div>
+  <h2 class="section-h reveal">Clientes que <em>confiaron</em></h2>
+  <p class="section-sub reveal">Resultados reales de negocios reales en la zona.</p>
+
+  <div class="testi-grid">
+    <div class="testi-card reveal rd1">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">"En menos de 3 días tenía mi web funcionando. Lo que más me sorprendió fue el nivel del diseño, parece hecha por una agencia de Buenos Aires pero a un precio que podía pagar."</p>
+      <div class="testi-author"><div class="testi-avatar" style="overflow:hidden;border-radius:50%;padding:0"><img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Martín R." style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.textContent='MR'"></div><div><div class="testi-name">Martín R.</div><div class="testi-role">Propietario, Restaurante</div></div></div>
+    </div>
+    <div class="testi-card reveal rd2">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">"Tenía solo Instagram y perdía clientes porque no me podían encontrar en Google. Ahora con la web me llegan turnos solos, sin que yo haga nada extra."</p>
+      <div class="testi-author"><div class="testi-avatar" style="overflow:hidden;border-radius:50%;padding:0"><img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Camila V." style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.textContent='CV'"></div><div><div class="testi-name">Camila V.</div><div class="testi-role">Centro de estética</div></div></div>
+    </div>
+    <div class="testi-card reveal rd3">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">"Muy profesionales, responden rápido por WhatsApp y entienden lo que necesitás. El resultado superó lo que esperaba. Ya les recomendé a dos colegas."</p>
+      <div class="testi-author"><div class="testi-avatar" style="overflow:hidden;border-radius:50%;padding:0"><img src="https://randomuser.me/api/portraits/men/67.jpg" alt="Diego F." style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.textContent='DF'"></div><div><div class="testi-name">Diego F.</div><div class="testi-role">Estudio Contable</div></div></div>
+    </div>
+  </div>
+  <p class="testi-note reveal">* Nombres cambiados por privacidad.</p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════ CTA CENTRAL ═══════ -->
+<section class="cta-section" id="cta">
+  <div class="cta-content">
+    <div class="cta-pill">⚡ Disponibilidad limitada — 2 lugares este mes</div>
+    <h2 class="cta-h reveal">¿Listo para tener la<br><span>web que tu negocio merece?</span></h2>
+    <p class="cta-sub reveal">Antes de arrancar, te mostramos <strong style="color:var(--cyan2)">cómo quedaría tu web</strong>. Una propuesta visual real, sin pagar nada, sin compromiso.</p>
+    <div class="cta-btns reveal">
+      <a href="https://wa.me/5491173930035?text=Hola!%20Vi%20Vexor%20Studio%20y%20quiero%20recibir%20mi%20propuesta%20visual%20sin%20compromiso." target="_blank" class="btn-cta-wa">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        Escribinos por WhatsApp
+      </a>
+      <a href="mailto:vexorstudio.arg@gmail.com?subject=Quiero%20mi%20web%20-%20Vexor%20Studio&body=Hola!%20Quiero%20saber%20más%20sobre%20sus%20servicios." class="btn-cta-mail">
+        ✉️ Mandarnos un mail
+      </a>
+    </div>
+    <div class="cta-urgency reveal">
+      <strong>Propuesta visual sin compromiso →</strong> Mandanos tu nombre y rubro y en 24hs te enviamos cómo quedaría tu web. Sin pagar nada.
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════ CONTACTO ═══════ -->
+<section class="contact-section" id="contacto">
+  <div style="text-align:center;margin-bottom:3rem">
+    <div class="funnel-step reveal" style="justify-content:center"><div class="step-dot">7</div>Contacto directo</div>
+    <h2 class="section-h reveal">Hablemos <em>hoy</em></h2>
+    <p class="section-sub reveal" style="margin-left:auto;margin-right:auto;text-align:center">Respondemos en menos de 2 horas por WhatsApp.</p>
+  </div>
+
+  <div class="contact-grid">
+    <div>
+      <div class="contact-info-cards">
+        <a href="https://wa.me/5491173930035?text=Hola!%20Vi%20Vexor%20Studio%20y%20quiero%20info." target="_blank" class="contact-info-card">
+          <div class="cic-icon green">📱</div>
+          <div>
+            <div class="cic-label">WhatsApp</div>
+            <div class="cic-value">11 7393-0035</div>
+            <div class="cic-sub">La forma más rápida de contactarnos</div>
+          </div>
+        </a>
+        <a href="mailto:vexorstudio.arg@gmail.com" class="contact-info-card">
+          <div class="cic-icon violet">✉️</div>
+          <div>
+            <div class="cic-label">Email</div>
+            <div class="cic-value">vexorstudio.arg@gmail.com</div>
+            <div class="cic-sub">Para consultas detalladas o presupuestos</div>
+          </div>
+        </a>
+        <div class="contact-info-card" style="cursor:default">
+          <div class="cic-icon cyan">🌐</div>
+          <div>
+            <div class="cic-label">Cobertura</div>
+            <div class="cic-value">Todo el mundo</div>
+            <div class="cic-sub">Trabajamos de forma 100% remota con clientes de cualquier país</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-form-box reveal rd1">
+      <div id="contactForm">
+        <div class="form-title">Recibí tu propuesta visual sin compromiso</div>
+        <div class="form-subtitle">Completá el formulario y en 24hs te mandamos un adelanto real de cómo quedaría tu web. Sin costo, sin ataduras.</div>
+        <form onsubmit="submitContact(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tu nombre</label>
+              <input type="text" class="form-control" placeholder="Martín García" required>
+            </div>
+            <div class="form-group">
+              <label>WhatsApp</label>
+              <input type="tel" class="form-control" placeholder="11 XXXX-XXXX" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Nombre del negocio</label>
+            <input type="text" class="form-control" placeholder="Ej: Pizzería El Gaucho" required>
+          </div>
+          <div class="form-group">
+            <label>¿Qué tipo de negocio tenés?</label>
+            <select class="form-control" id="planSelect">
+              <option value="">Seleccioná el rubro...</option>
+              <option>Restaurante / Bar / Cafetería</option>
+              <option>Centro de estética / Spa / Peluquería</option>
+              <option>Clínica / Profesional de salud</option>
+              <option>Estudio contable / Abogado</option>
+              <option>Gimnasio / Entrenador</option>
+              <option>Tienda / Ecommerce</option>
+              <option>Otro rubro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>¿Qué paquete te interesa?</label>
+            <select class="form-control" id="packageSelect">
+              <option value="">Seleccioná un paquete...</option>
+              <option>Landing Profesional · $150 USD</option>
+              <option>Web Completa · $400 USD (más elegido)</option>
+              <option>Web + Tienda Online · $900 USD</option>
+              <option>No sé todavía, quiero asesoramiento</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>¿Tenés web actualmente?</label>
+            <select class="form-control">
+              <option>No tengo web</option>
+              <option>Tengo una web pero está desactualizada</option>
+              <option>Tengo web pero quiero mejorarla</option>
+            </select>
+          </div>
+          <button type="submit" class="form-submit">Pedir mi demo gratuita →</button>
+        </form>
+      </div>
+      <div class="form-ok" id="contactOk">
+        <div class="ok-icon">🎉</div>
+        <h4>¡Recibimos tu consulta!</h4>
+        <p>En las próximas <strong style="color:var(--cyan2)">24 horas</strong> te mandamos la demo gratuita de tu web por WhatsApp.<br><br>
+        También podés escribirnos directamente:<br>
+        <a href="https://wa.me/5491173930035" target="_blank" style="color:var(--violet3)">WhatsApp: 11 7393-0035</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="logo-f"><span class="vx">Vexor</span><span class="studio"> Studio</span></a>
+      
+      
+    </div>
+    <div class="footer-col">
+      <h4>Servicios</h4>
+      <a href="#precios">Landing Profesional</a>
+      <a href="#precios">Web Completa</a>
+      <a href="#precios">Web + Tienda Online</a>
+      <a href="#precios">Mantenimiento mensual</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contacto</h4>
+      <a href="https://wa.me/5491173930035" target="_blank">WhatsApp: 11 7393-0035</a>
+      <a href="mailto:vexorstduio.arg@gmail.com">vexorstduio.arg@gmail.com</a>
+      <a href="#portfolio">Ver portafolio</a>
+      <a href="#proceso">Cómo trabajamos</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Vexor Studio </p>
+   
+  </div>
+</footer>
+
+<script>
+/* ── CURSOR ── */
+const vxC=document.getElementById('vx-cur'),vxR=document.getElementById('vx-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;vxC.style.left=mx+'px';vxC.style.top=my+'px'});
+(function a(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;vxR.style.left=rx+'px';vxR.style.top=ry+'px';requestAnimationFrame(a)})();
+
+/* ── LOADER ── */
+window.addEventListener('load',()=>setTimeout(()=>document.getElementById('vx-loader').classList.add('out'),1600));
+
+/* ── HEADER SCROLL ── */
+window.addEventListener('scroll',()=>{
+  const s=window.scrollY>60;
+  document.getElementById('hdr').classList.toggle('scrolled',s);
+  document.getElementById('funnelTrack').style.display=s?'block':'none';
+  // funnel fill
+  const h=document.documentElement.scrollHeight-window.innerHeight;
+  const pct=(window.scrollY/h*100).toFixed(1);
+  document.getElementById('funnelFill').style.width=pct+'%';
+});
+
+/* ── MOBILE NAV ── */
+function openMob(){document.getElementById('mobNav').classList.add('open');document.getElementById('mobOv').classList.add('open')}
+function closeMob(){document.getElementById('mobNav').classList.remove('open');document.getElementById('mobOv').classList.remove('open')}
+
+/* ── SCROLL REVEAL ── */
+const revels=document.querySelectorAll('.reveal');
+new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:.1}).observe||
+(()=>revels.forEach(e=>e.classList.add('visible')))();
+const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:.1});
+revels.forEach(e=>io.observe(e));
+
+/* ── PORTFOLIO DATA ── */
+const PORTFOLIO=[
+  {
+    id:1, cat:'restaurante',
+    emoji:'🍽️', color:'#C9A84C',
+    img:'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=700&q=80',
+    bg:'linear-gradient(135deg,#080808 0%,#1A1200 100%)',
+    name:'OBSIDIAN — Restaurante Fine Dining',
+    rubro:'Gastronomía de lujo',
+    price:'$400 USD',
+    desc:'Web de restaurante premium con menú digital interactivo por categorías, sistema de reservas con confirmación, galería editorial, perfil del chef y testimonios.',
+    tags:['Reservas online','Menú digital','Galería','Animaciones'],
+    html: `obsidian`
+  },
+  {
+    id:2, cat:'ecommerce',
+    emoji:'🛒', color:'#6366F1',
+    img:'https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=700&q=80',
+    bg:'linear-gradient(135deg,#0A0A0F 0%,#1C1C2E 100%)',
+    name:'NEXUS — Tienda de Tecnología',
+    rubro:'Ecommerce / Tecnología',
+    price:'$900 USD',
+    desc:'Tienda online de 50 productos con buscador en tiempo real, filtros por categoría, carrito lateral, wishlist y vista lista/grilla. Diseño dark premium.',
+    tags:['50 productos','Carrito','Buscador','Filtros'],
+    html: `nexus`
+  },
+  {
+    id:3, cat:'estetica',
+    emoji:'💆', color:'#EC4899',
+    img:'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?w=700&q=80',
+    bg:'linear-gradient(135deg,#1a0010 0%,#0d0d1a 100%)',
+    name:'AURA — Centro de Estética',
+    rubro:'Belleza & Bienestar',
+    price:'$400 USD',
+    desc:'Web para spa y centro de estética con galería de servicios, sistema de turnos online, testimonios y sección de promociones. Diseño femenino y elegante.',
+    tags:['Turnos online','Galería','Servicios','Promociones'],
+    html: `aura`
+  },
+  {
+    id:4, cat:'profesional',
+    emoji:'📊', color:'#00D4FF',
+    img:'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=700&q=80',
+    bg:'linear-gradient(135deg,#001624 0%,#0E1225 100%)',
+    name:'CONTAX — Estudio Contable',
+    rubro:'Profesional / Finanzas',
+    price:'$400 USD',
+    desc:'Web para contador o estudio contable independiente. Servicios detallados, formulario de consulta, perfil del profesional y badge de confianza. Seria y sobria.',
+    tags:['Servicios','Formulario','Perfil','Credenciales'],
+    html: `contax`
+  },
+  {
+    id:5, cat:'fitness',
+    emoji:'💪', color:'#10B981',
+    img:'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=700&q=80',
+    bg:'linear-gradient(135deg,#001a0d 0%,#080B18 100%)',
+    name:'FORZA — Entrenador Personal',
+    rubro:'Fitness & Salud',
+    price:'$150 USD',
+    desc:'Landing page para coach o entrenador personal. Servicios, transformaciones antes/después, testimonio de clientes y botón de WhatsApp directo para consultas.',
+    tags:['Landing','WhatsApp','Servicios','Testimonios'],
+    html: `forza`
+  }
+];
+
+// ── DEMO HTML GENERATORS ──────────────────────────────────
+function getDemoHTML(key) {
+  if(key==='obsidian') return getObsidianHTML();
+  if(key==='nexus') return getNexusHTML();
+  if(key==='aura') return getAuraHTML();
+  if(key==='contax') return getContaxHTML();
+  if(key==='forza') return getForzaHTML();
+  return '<p style="color:white;padding:2rem">Demo no encontrada</p>';
+}
+
+function getObsidianHTML(){return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OBSIDIAN Fine Dining</title><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"><style>*{margin:0;padding:0;box-sizing:border-box}body{background:#080808;color:#F5F0E8;font-family:'DM Sans',sans-serif;line-height:1.6}header{position:sticky;top:0;background:rgba(8,8,8,.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(201,168,76,.15);padding:0 5vw;height:68px;display:flex;align-items:center;justify-content:space-between;z-index:100}.logo{font-family:'Playfair Display',serif;font-size:1.4rem;color:#C9A84C;letter-spacing:.2em}nav a{color:rgba(245,240,232,.5);text-decoration:none;font-size:.8rem;margin-left:1.5rem;letter-spacing:.1em;text-transform:uppercase;transition:color .2s}nav a:hover{color:#C9A84C}.hero{min-height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4rem 5vw;background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(201,168,76,.06),transparent)}.hero-eye{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:#C9A84C;margin-bottom:2rem;display:flex;align-items:center;gap:12px}.hero-eye::before,.hero-eye::after{content:'';width:28px;height:1px;background:#C9A84C;opacity:.5}.hero h1{font-family:'Playfair Display',serif;font-size:clamp(3.5rem,9vw,8rem);font-weight:400;line-height:.9;letter-spacing:-.02em;margin-bottom:1.5rem}.hero h1 em{font-style:italic;color:#C9A84C;display:block}.hero p{color:rgba(245,240,232,.5);font-size:1.1rem;max-width:460px;margin:0 auto 2.5rem;font-family:'Playfair Display',serif;font-style:italic}.hero-btns{display:flex;gap:1rem;justify-content:center}.btn-gold{background:#C9A84C;color:#080808;border:none;padding:14px 36px;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;font-weight:500;cursor:pointer;transition:all .25s;text-decoration:none}.btn-gold:hover{background:#E8C96A;transform:translateY(-2px)}.btn-out{background:transparent;color:#F5F0E8;border:1px solid rgba(245,240,232,.2);padding:14px 36px;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:all .25s;text-decoration:none}.btn-out:hover{border-color:#C9A84C;color:#C9A84C}.stats{display:flex;gap:3rem;justify-content:center;padding-top:3rem;border-top:1px solid rgba(201,168,76,.15);margin-top:4rem;flex-wrap:wrap}.stat-n{font-family:'Playfair Display',serif;font-size:2rem;color:#C9A84C}.stat-l{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,240,232,.4);margin-top:.3rem}.divider{display:flex;align-items:center;justify-content:center;padding:2rem 5vw;gap:1.5rem}.divider::before,.divider::after{content:'';flex:1;height:1px;background:linear-gradient(to right,transparent,rgba(201,168,76,.2))}.divider span{color:#C9A84C;opacity:.5;font-size:1rem}.menu-section{padding:6rem 5vw;background:#111}.menu-h{text-align:center;font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3.5rem);color:#F5F0E8;margin-bottom:.5rem}.menu-sub{text-align:center;color:rgba(245,240,232,.4);font-size:.85rem;margin-bottom:3rem}.menu-tabs{display:flex;justify-content:center;gap:0;border-bottom:1px solid rgba(201,168,76,.15);margin-bottom:3rem}.mtab{background:none;border:none;color:rgba(245,240,232,.4);padding:.75rem 1.5rem;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .25s}.mtab.a{color:#C9A84C;border-bottom-color:#C9A84C}.menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0;max-width:900px;margin:0 auto}.menu-item{padding:1.5rem;border-bottom:1px solid rgba(201,168,76,.1);display:flex;gap:1rem}.menu-item:nth-child(odd){border-right:1px solid rgba(201,168,76,.1)}.item-img{width:80px;height:64px;object-fit:cover;border-radius:6px;flex-shrink:0;background:#1a1a1a}.item-name{font-family:'Playfair Display',serif;font-size:.95rem;color:#F5F0E8;margin-bottom:.3rem;display:flex;justify-content:space-between;gap:.5rem}.item-price{color:#C9A84C;font-size:.95rem;white-space:nowrap}.item-desc{font-size:.78rem;color:rgba(245,240,232,.45)}.reservation{padding:6rem 5vw;background:#080808;text-align:center}.res-h{font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3rem);margin-bottom:.5rem}.res-p{color:rgba(245,240,232,.5);margin-bottom:2.5rem;font-size:.9rem}.form-box{background:#111;border:1px solid rgba(201,168,76,.15);padding:2.5rem;max-width:500px;margin:0 auto;text-align:left}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}.fgroup{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1rem}.fgroup label{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,240,232,.4)}.fgroup input,.fgroup select{background:#0a0a0a;border:1px solid rgba(201,168,76,.15);color:#F5F0E8;padding:11px 14px;font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none;width:100%;transition:border-color .2s}.fgroup input:focus,.fgroup select:focus{border-color:#C9A84C}.testi-section{padding:5rem 5vw;background:#111}.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;max-width:900px;margin:2rem auto 0}.tcard{border:1px solid rgba(201,168,76,.12);border-radius:4px;padding:1.75rem}.tstars{color:#C9A84C;margin-bottom:.75rem;letter-spacing:3px}.tquote{font-family:'Playfair Display',serif;font-style:italic;font-size:.95rem;color:rgba(245,240,232,.7);line-height:1.7;margin-bottom:1rem}.tauthor{display:flex;align-items:center;gap:.75rem}.tav{width:36px;height:36px;border-radius:50%;object-fit:cover}.taname{font-size:.78rem;color:rgba(245,240,232,.5)}footer{border-top:1px solid rgba(201,168,76,.12);padding:3rem 5vw;text-align:center}.footer-logo{font-family:'Playfair Display',serif;font-size:1.6rem;color:#C9A84C;letter-spacing:.25em;margin-bottom:1rem}.footer-p{color:rgba(245,240,232,.3);font-size:.8rem}@media(max-width:600px){nav{display:none}.menu-grid{grid-template-columns:1fr}.menu-item:nth-child(odd){border-right:none}.form-row{grid-template-columns:1fr}.tgrid{grid-template-columns:1fr}}</style></head><body><header><div class="logo">OBSIDIAN</div><nav><a href="#">Nosotros</a><a href="#">Menú</a><a href="#">El Chef</a><a href="#">Reservas</a></nav></header><section class="hero"><div class="hero-eye">Fine Dining · Desde 2018</div><h1>Donde cada<br>plato es<br><em>arte vivo.</em></h1><p>Una experiencia gastronómica que suspende el tiempo. Ingredientes de origen, técnica impecable.</p><div class="hero-btns"><a href="#" class="btn-gold">Reservar mesa</a><a href="#" class="btn-out">Ver el menú</a></div><div class="stats"><div class="stat"><div class="stat-n">3</div><div class="stat-l">Estrellas</div></div><div class="stat"><div class="stat-n">12</div><div class="stat-l">Años</div></div><div class="stat"><div class="stat-n">#4</div><div class="stat-l">Latam 50 Best</div></div><div class="stat"><div class="stat-n">18</div><div class="stat-l">Cubiertos</div></div></div></section><div class="divider"><span>◆</span></div><section class="menu-section"><div class="menu-h">El <em style="font-style:italic;color:#C9A84C">Menú</em></div><p class="menu-sub">Carta de temporada · Productores locales certificados</p><div class="menu-tabs"><button class="mtab a">Entradas</button><button class="mtab">Principales</button><button class="mtab">Postres</button><button class="mtab">Maridaje</button></div><div class="menu-grid"><div class="menu-item"><img class="item-img" src="https://images.unsplash.com/photo-1544025162-d76694265947?w=160&q=80" alt="Wagyu"><div class="item-body"><div class="item-name"><span>Tataki de lomo wagyu A5</span><span class="item-price">$8.400</span></div><p class="item-desc">Sellado en costra de pimienta, kimchi criollo, emulsión de tuétano</p></div></div><div class="menu-item"><img class="item-img" src="https://images.unsplash.com/photo-1559847844-5315695dadae?w=160&q=80" alt="Langosta"><div class="item-body"><div class="item-name"><span>Langosta del Atlántico</span><span class="item-price">$12.600</span></div><p class="item-desc">Bisque de crustáceos, mantequilla de algas y caviar nacional</p></div></div><div class="menu-item"><img class="item-img" src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=160&q=80" alt="Burrata"><div class="item-body"><div class="item-name"><span>Ensalada de burrata</span><span class="item-price">$5.200</span></div><p class="item-desc">Burrata de San Pedro, pétalos de flores, tomates cherry asados</p></div></div><div class="menu-item"><img class="item-img" src="https://images.unsplash.com/photo-1534482421-64566f976cfa?w=160&q=80" alt="Ceviche"><div class="item-body"><div class="item-name"><span>Ceviche de trucha patagónica</span><span class="item-price">$6.400</span></div><p class="item-desc">Trucha del Limay, leche de tigre criolla, maíz morado</p></div></div></div></section><div class="divider"><span>✦</span></div><section class="testi-section"><div class="menu-h" style="text-align:center;margin-bottom:.5rem">Opiniones de nuestros <em style="font-style:italic;color:#C9A84C">clientes</em></div><p class="menu-sub">Lo que dicen quienes vivieron la experiencia</p><div class="tgrid"><div class="tcard"><div class="tstars">★★★★★</div><p class="tquote">"Una experiencia única. El tataki de wagyu fue lo mejor que probé en años. El servicio, impecable."</p><div class="tauthor"><img class="tav" src="https://randomuser.me/api/portraits/men/41.jpg" alt="cliente"><div class="taname">Gonzalo M. · Buenos Aires</div></div></div><div class="tcard"><div class="tstars">★★★★★</div><p class="tquote">"Celebramos nuestro aniversario y fue perfecto. Cada detalle pensado. Volvemos para el cumpleaños."</p><div class="tauthor"><img class="tav" src="https://randomuser.me/api/portraits/women/52.jpg" alt="cliente"><div class="taname">Paula R. · Palermo</div></div></div><div class="tcard"><div class="tstars">★★★★★</div><p class="tquote">"El maridaje de vinos con cada plato fue extraordinario. Una cena que no voy a olvidar."</p><div class="tauthor"><img class="tav" src="https://randomuser.me/api/portraits/men/28.jpg" alt="cliente"><div class="taname">Tomás V. · Recoleta</div></div></div></div></section><div class="divider"><span>◆</span></div><section class="reservation"><div class="res-h" style="font-family:'Playfair Display',serif">Reservar <em style="font-style:italic;color:#C9A84C">mesa</em></div><p class="res-p">Solo 18 cubiertos por noche. Reservá con anticipación.</p><div class="form-box"><div class="form-row"><div class="fgroup"><label>Nombre</label><input type="text" placeholder="María González"></div><div class="fgroup"><label>Email</label><input type="email" placeholder="maria@email.com"></div></div><div class="form-row"><div class="fgroup"><label>Fecha</label><input type="date"></div><div class="fgroup"><label>Personas</label><select><option>2 personas</option><option>3 personas</option><option>4 personas</option></select></div></div><button class="btn-gold" style="width:100%;padding:14px;cursor:pointer">Solicitar reserva</button></div></section><footer><div class="footer-logo">OBSIDIAN</div><p class="footer-p">Fine Dining · Av. Alvear 1891 · Buenos Aires</p></footer></body></html>`;}
+
+
+function getNexusHTML(){return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEXUS Tech Store</title><link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"><style>*{margin:0;padding:0;box-sizing:border-box}body{background:#07070F;color:#F8FAFC;font-family:'Inter',sans-serif}header{position:sticky;top:0;background:rgba(7,7,15,.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(99,102,241,.15);padding:0 4vw;height:64px;display:flex;align-items:center;justify-content:space-between;z-index:100}.hlogo{font-family:'Sora',sans-serif;font-weight:800;font-size:1.3rem;letter-spacing:-.04em;color:#fff}.hlogo span{color:#818CF8}.hnav{display:flex;align-items:center;gap:.25rem}.hna{color:#64748B;text-decoration:none;font-size:.78rem;padding:6px 12px;border-radius:6px;transition:all .2s}.hna:hover{color:#F8FAFC;background:rgba(99,102,241,.08)}.hcart{display:flex;align-items:center;gap:.5rem;background:#6366F1;color:white;border:none;padding:8px 18px;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer}.hero-split{display:grid;grid-template-columns:1fr 1fr;min-height:92vh;overflow:hidden}.hero-left{padding:5rem 4vw;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(ellipse 80% 60% at 0% 50%,rgba(99,102,241,.12),transparent)}.hero-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.25);color:#818CF8;font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:5px 14px;border-radius:100px;margin-bottom:1.5rem;width:fit-content}.hero h1{font-family:'Sora',sans-serif;font-size:clamp(2.2rem,5vw,4.2rem);font-weight:800;letter-spacing:-.04em;line-height:.95;margin-bottom:1.2rem}.hero h1 em{font-style:normal;background:linear-gradient(135deg,#818CF8,#38BDF8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.hero p{color:#64748B;font-size:.95rem;line-height:1.7;margin-bottom:2rem;max-width:420px}.hbtns{display:flex;gap:.75rem;flex-wrap:wrap}.btn-p{background:#6366F1;color:white;border:none;padding:13px 28px;border-radius:10px;font-size:.85rem;font-weight:600;cursor:pointer;box-shadow:0 0 24px rgba(99,102,241,.3);transition:all .2s}.btn-p:hover{background:#818CF8;transform:translateY(-1px)}.btn-g{background:transparent;color:#F8FAFC;border:1.5px solid rgba(255,255,255,.1);padding:13px 28px;border-radius:10px;font-size:.85rem;cursor:pointer;transition:all .2s}.btn-g:hover{border-color:#818CF8;color:#818CF8}.hero-right{background:#0F0F1A;display:flex;align-items:center;justify-content:center;padding:2rem;position:relative;overflow:hidden}.hero-right::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:400px;height:400px;background:radial-gradient(circle,rgba(99,102,241,.15),transparent 70%)}.featured-product{position:relative;z-index:1;text-align:center}.fp-img{width:100%;max-width:340px;height:280px;object-fit:cover;border-radius:16px;box-shadow:0 40px 80px rgba(0,0,0,.6)}.fp-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(99,102,241,.2);border:1px solid rgba(99,102,241,.4);color:#A5B4FC;font-size:.7rem;font-weight:700;padding:5px 12px;border-radius:100px;margin-top:1.5rem;letter-spacing:.08em;text-transform:uppercase}.fp-name{font-family:'Sora',sans-serif;font-weight:800;font-size:1.1rem;margin-top:.5rem}.fp-price{font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:800;color:#818CF8;margin-top:.2rem}.search-section{padding:2rem 4vw 1rem;display:flex;gap:1rem;align-items:center}.search-bar{flex:1;max-width:560px;background:#0F0F1A;border:1px solid rgba(99,102,241,.15);border-radius:10px;display:flex;align-items:center;padding:4px 4px 4px 16px}.search-bar input{flex:1;background:none;border:none;outline:none;color:#F8FAFC;font-size:.88rem;font-family:'Inter',sans-serif;padding:8px 0}.search-bar input::placeholder{color:#374151}.search-bar button{background:#6366F1;border:none;color:white;padding:9px 18px;border-radius:8px;font-weight:600;font-size:.78rem;cursor:pointer}.filters{display:flex;gap:.4rem;flex-wrap:wrap;padding:1rem 4vw 0}.fchip{padding:6px 14px;border-radius:100px;border:1px solid rgba(99,102,241,.15);background:transparent;color:#475569;font-size:.72rem;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif}.fchip.on,.fchip:hover{background:rgba(99,102,241,.12);border-color:#6366F1;color:#F8FAFC}.section-header{padding:2rem 4vw 1rem;display:flex;align-items:center;justify-content:space-between}.sh-title{font-family:'Sora',sans-serif;font-size:1.1rem;font-weight:700}.sh-sub{font-size:.78rem;color:#475569}.products{padding:.5rem 4vw 4rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.25rem}.pcard{background:#0F0F1A;border:1px solid rgba(99,102,241,.1);border-radius:14px;overflow:hidden;transition:all .3s;cursor:pointer}.pcard:hover{border-color:rgba(99,102,241,.4);transform:translateY(-4px);box-shadow:0 20px 50px rgba(0,0,0,.5)}.pimg{height:180px;overflow:hidden;position:relative}.pimg img{width:100%;height:100%;object-fit:cover;transition:transform .4s}.pcard:hover .pimg img{transform:scale(1.05)}.pbadge{position:absolute;top:10px;left:10px;font-size:.62rem;font-weight:700;padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.06em}.bnew{background:#6366F1;color:white}.bhot{background:#EF4444;color:white}.bsale{background:#F59E0B;color:#0a0a0a}.pbody{padding:1.25rem}.pcat{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:#818CF8;font-weight:600;margin-bottom:.3rem}.pname{font-family:'Sora',sans-serif;font-size:.92rem;font-weight:700;margin-bottom:.3rem;line-height:1.3}.pdesc{font-size:.74rem;color:#475569;margin-bottom:.75rem;line-height:1.5}.pfooter{display:flex;align-items:center;justify-content:space-between}.pprice{font-family:'Sora',sans-serif;font-weight:700;font-size:1.05rem}.pold{font-size:.72rem;color:#374151;text-decoration:line-through;margin-left:.3rem}.padd{background:#6366F1;border:none;color:white;padding:7px 14px;border-radius:8px;font-size:.72rem;font-weight:600;cursor:pointer;transition:all .2s}.padd:hover{background:#818CF8}.testi-section{background:#0A0A14;border-top:1px solid rgba(99,102,241,.1);padding:4rem 4vw}.ts-h{font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:700;margin-bottom:.4rem}.ts-sub{color:#475569;font-size:.82rem;margin-bottom:2rem}.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}.tcard{background:#0F0F1A;border:1px solid rgba(99,102,241,.1);border-radius:12px;padding:1.5rem}.tstars{color:#818CF8;letter-spacing:2px;font-size:.85rem;margin-bottom:.75rem}.ttext{font-size:.82rem;color:#94A3B8;line-height:1.7;margin-bottom:1rem}.tauthor{display:flex;align-items:center;gap:.75rem}.tav{width:34px;height:34px;border-radius:50%;object-fit:cover}.tainfo{font-size:.75rem;color:#475569}footer{border-top:1px solid rgba(99,102,241,.1);padding:2.5rem 4vw;text-align:center;color:#1F2937;font-size:.78rem}@media(max-width:700px){.hero-split{grid-template-columns:1fr}.hero-right{display:none}.hnav{display:none}.tgrid{grid-template-columns:1fr}}</style></head><body><header><div class="hlogo">NEX<span>US</span></div><nav class="hnav"><a class="hna" href="#">Catálogo</a><a class="hna" href="#">Novedades</a><a class="hna" href="#">Ofertas</a><a class="hna" href="#">Soporte</a></nav><button class="hcart"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>Carrito (3)</button></header><div class="hero-split"><div class="hero-left"><div class="hero-pill">Tecnología Premium · 2026</div><h1>El futuro que<br><em>mereces</em> hoy.</h1><p>Más de 50 productos seleccionados de las mejores marcas del mundo. Envío gratis en 24h.</p><div class="hbtns"><button class="btn-p">Explorar catálogo</button><button class="btn-g">Ver ofertas del mes →</button></div></div><div class="hero-right"><div class="featured-product"><img class="fp-img" src="https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=680&q=80" alt="Sony Headphones"><div class="fp-badge">★ Producto del mes</div><div class="fp-name">Sony WH-1000XM6</div><div class="fp-price">$389 USD</div></div></div></div><div class="search-section"><div class="search-bar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2" style="flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input placeholder="Buscar productos, marcas, categorías..."><button>Buscar</button></div></div><div class="filters"><button class="fchip on">Todos</button><button class="fchip">Audio</button><button class="fchip">Smartphones</button><button class="fchip">Computación</button><button class="fchip">Gaming</button><button class="fchip">Wearables</button><button class="fchip">Fotografía</button></div><div class="section-header"><div class="sh-title">Más vendidos</div><div class="sh-sub">6 de 50 productos</div></div><div class="products"><div class="pcard"><div class="pimg"><img src="https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=480&q=80" alt="Sony WH"><span class="pbadge bnew">Nuevo</span></div><div class="pbody"><div class="pcat">Audio</div><div class="pname">Sony WH-1000XM6</div><div class="pdesc">Cancelación de ruido líder, 40h batería, Hi-Res certificado.</div><div class="pfooter"><div class="pprice">$389 <span class="pold">$449</span></div><button class="padd">+ Agregar</button></div></div></div><div class="pcard"><div class="pimg"><img src="https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=480&q=80" alt="iPhone"><span class="pbadge bhot">Hot</span></div><div class="pbody"><div class="pcat">Smartphones</div><div class="pname">iPhone 17 Pro Max</div><div class="pdesc">Chip A19 Bionic, cámara periscópica 5x, pantalla 6.9".</div><div class="pfooter"><div class="pprice">$1.299</div><button class="padd">+ Agregar</button></div></div></div><div class="pcard"><div class="pimg"><img src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=480&q=80" alt="MacBook"><span class="pbadge bnew">Nuevo</span></div><div class="pbody"><div class="pcat">Computación</div><div class="pname">MacBook Pro M5 Max</div><div class="pdesc">M5 Max, 128GB RAM, pantalla Liquid Retina XDR.</div><div class="pfooter"><div class="pprice">$3.499</div><button class="padd">+ Agregar</button></div></div></div><div class="pcard"><div class="pimg"><img src="https://images.unsplash.com/photo-1612423284934-2850a4ea6b0f?w=480&q=80" alt="PS6"><span class="pbadge bhot">Hot</span></div><div class="pbody"><div class="pcat">Gaming</div><div class="pname">PlayStation 6 Pro</div><div class="pdesc">8K gaming, SSD 4TB, haptics de nueva generación.</div><div class="pfooter"><div class="pprice">$699</div><button class="padd">+ Agregar</button></div></div></div><div class="pcard"><div class="pimg"><img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=480&q=80" alt="Watch"><div></div></div><div class="pbody"><div class="pcat">Wearables</div><div class="pname">Apple Watch S11</div><div class="pdesc">ECG, sensor temperatura, carcasa de titanio aerospacial.</div><div class="pfooter"><div class="pprice">$499</div><button class="padd">+ Agregar</button></div></div></div><div class="pcard"><div class="pimg"><img src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=480&q=80" alt="DJI"><span class="pbadge bsale">Oferta</span></div><div class="pbody"><div class="pcat">Fotografía</div><div class="pname">DJI Air 4S</div><div class="pdesc">Video 6K, sensor 1", detección omnidireccional de obstáculos.</div><div class="pfooter"><div class="pprice">$1.099 <span class="pold">$1.249</span></div><button class="padd">+ Agregar</button></div></div></div></div><div class="testi-section"><div class="ts-h">Lo que dicen nuestros clientes</div><p class="ts-sub">Miles de compradores satisfechos en todo el país</p><div class="tgrid"><div class="tcard"><div class="tstars">★★★★★</div><p class="ttext">"El Sony WH llegó en 18 horas. Increíble calidad, el sonido es otro nivel. Ya pedí los AirPods también."</p><div class="tauthor"><img class="tav" src="https://randomuser.me/api/portraits/men/12.jpg" alt="cliente"><div class="tainfo">Rodrigo M. · Capital Federal</div></div></div><div class="tcard"><div class="tstars">★★★★★</div><p class="ttext">"El MacBook M5 llegó perfectamente embalado. El precio era el mejor que encontré online. Muy recomendable."</p><div class="tauthor"><img class="tav" src="https://randomuser.me/api/portraits/women/8.jpg" alt="cliente"><div class="tainfo">Florencia G. · Córdoba</div></div></div><div class="tcard"><div class="tstars">★★★★★</div><p class="ttext">"Compré el DJI en oferta y quedé encantado. El soporte post-venta es excelente. Responden al instante."</p><div class="tauthor"><img class="tav" src="https://randomuser.me/api/portraits/men/55.jpg" alt="cliente"><div class="tainfo">Matías V. · Rosario</div></div></div></div></div><footer>© 2026 NEXUS — Technology Redefined · Envío gratis en compras +$100 USD</footer></body></html>`;}
+function getAuraHTML(){return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AURA Centro de Estética</title><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"><style>*{margin:0;padding:0;box-sizing:border-box}:root{--rose:#C9497A;--rose2:#E8799A;--dark:#0D0608;--surf:#1A0C10;--cream:#FAF4F0;--muted:#9B8A8D;--border:rgba(201,73,122,.15)}body{background:var(--dark);color:var(--cream);font-family:'DM Sans',sans-serif;line-height:1.6}header{position:sticky;top:0;background:rgba(13,6,8,.9);backdrop-filter:blur(20px);border-bottom:var(--border) solid 1px;border-bottom:1px solid var(--border);padding:0 5vw;height:68px;display:flex;align-items:center;justify-content:space-between;z-index:100}.logo{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:300;letter-spacing:.3em;color:var(--rose2)}nav a{color:var(--muted);text-decoration:none;font-size:.78rem;margin-left:1.5rem;letter-spacing:.1em;text-transform:uppercase;transition:color .2s}nav a:hover{color:var(--rose2)}.btn-rose{background:var(--rose);color:white;border:none;padding:9px 22px;border-radius:100px;font-size:.78rem;font-weight:500;cursor:pointer;letter-spacing:.06em}.hero-full{position:relative;min-height:100vh;display:flex;align-items:flex-end;overflow:hidden}.hero-bg{position:absolute;inset:0}.hero-bg img{width:100%;height:100%;object-fit:cover;filter:brightness(.45)}.hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(13,6,8,.95) 0%,rgba(13,6,8,.4) 60%,transparent 100%)}.hero-content{position:relative;z-index:1;padding:6rem 5vw;max-width:680px}.hero-eye{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--rose2);margin-bottom:1.5rem;display:flex;align-items:center;gap:10px}.hero-eye::before{content:'';width:20px;height:1px;background:var(--rose2)}.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(3rem,8vw,6.5rem);font-weight:300;line-height:.95;letter-spacing:-.01em;margin-bottom:1.2rem}.hero h1 em{font-style:italic;color:var(--rose2)}.hero p{color:rgba(250,244,240,.65);font-size:1rem;max-width:440px;margin-bottom:2rem;line-height:1.7}.hbtns{display:flex;gap:1rem;flex-wrap:wrap}.btn-r{background:var(--rose);color:white;border:none;padding:14px 36px;border-radius:100px;font-size:.82rem;font-weight:500;cursor:pointer;letter-spacing:.06em;transition:all .25s}.btn-r:hover{background:var(--rose2);transform:translateY(-2px)}.btn-o{background:transparent;color:var(--cream);border:1px solid rgba(250,244,240,.25);padding:14px 36px;border-radius:100px;font-size:.82rem;cursor:pointer;transition:all .25s}.btn-o:hover{border-color:var(--rose2);color:var(--rose2)}.stats-bar{background:var(--surf);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:1.5rem 5vw;display:flex;gap:2.5rem;justify-content:center;flex-wrap:wrap}.stat-n{font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--rose2);font-weight:400}.stat-l{font-size:.65rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-top:.1rem}.services-mosaic{padding:5rem 5vw;background:var(--dark)}.sm-header{max-width:560px;margin-bottom:3.5rem}.sm-eye{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--rose2);margin-bottom:.75rem}.sm-h{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3rem);font-weight:300;line-height:1.1}.sm-sub{color:var(--muted);font-size:.88rem;margin-top:.75rem}.mosaic{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:1.25rem}.mcard{border-radius:16px;overflow:hidden;position:relative;cursor:pointer}.mcard:first-child{grid-row:1/3}.mcard-img{width:100%;height:100%;min-height:220px;object-fit:cover;display:block;transition:transform .5s}.mcard:hover .mcard-img{transform:scale(1.04)}.mcard-body{position:absolute;bottom:0;left:0;right:0;padding:1.5rem;background:linear-gradient(to top,rgba(13,6,8,.92),transparent)}.mc-price{font-size:.75rem;color:var(--rose2);font-weight:500;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.3rem}.mc-name{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:400;margin-bottom:.2rem}.mc-desc{font-size:.78rem;color:rgba(250,244,240,.55);line-height:1.5}.before-after{padding:5rem 5vw;background:var(--surf)}.ba-h{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:300;margin-bottom:.5rem}.ba-sub{color:var(--muted);font-size:.88rem;margin-bottom:2.5rem}.ba-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}.ba-card{border-radius:12px;overflow:hidden;background:#140810}.ba-imgs{display:grid;grid-template-columns:1fr 1fr;gap:2px}.ba-imgs img{width:100%;height:120px;object-fit:cover}.ba-body{padding:1.25rem}.ba-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.12em;color:var(--rose2);margin-bottom:.3rem}.ba-name{font-size:.88rem;font-weight:500;color:var(--cream);margin-bottom:.2rem}.ba-result{font-size:.78rem;color:var(--muted)}.booking-section{padding:5rem 5vw;background:var(--dark);display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start}.bs-left .bsl-h{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:300;margin-bottom:.75rem}.bs-left p{color:var(--muted);font-size:.9rem;line-height:1.75;margin-bottom:2rem}.contact-cards{display:flex;flex-direction:column;gap:.75rem}.cc{display:flex;align-items:center;gap:1rem;background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem}.cc-icon{width:38px;height:38px;border-radius:50%;background:rgba(201,73,122,.12);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}.cc-title{font-size:.82rem;font-weight:500;color:var(--cream)}.cc-sub{font-size:.75rem;color:var(--muted)}.form-box{background:var(--surf);border:1px solid var(--border);border-radius:16px;padding:2.5rem}.fb-title{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:300;margin-bottom:1.5rem}.frow{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:0}.fg{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1rem}.fg label{font-size:.67rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.fg input,.fg select{background:var(--dark);border:1px solid var(--border);color:var(--cream);padding:11px 14px;font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none;width:100%;border-radius:8px;transition:border-color .2s}.fg input:focus,.fg select:focus{border-color:var(--rose)}.testi-section{padding:5rem 5vw;background:var(--surf)}.ts-h{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:300;margin-bottom:.5rem}.ts-sub{color:var(--muted);font-size:.88rem;margin-bottom:2.5rem}.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}.tcard{border:1px solid var(--border);border-radius:14px;padding:1.75rem;background:rgba(201,73,122,.03)}.tstars{color:var(--rose2);margin-bottom:.75rem;font-size:.9rem;letter-spacing:2px}.ttext{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem;color:rgba(250,244,240,.7);line-height:1.7;margin-bottom:1.25rem}.tauthor{display:flex;align-items:center;gap:.75rem}.tav{width:38px;height:38px;border-radius:50%;object-fit:cover}.taname{font-size:.78rem;color:var(--muted)}.tarole{font-size:.7rem;color:rgba(155,138,141,.6)}footer{border-top:1px solid var(--border);padding:2.5rem 5vw;text-align:center;color:var(--muted);font-size:.8rem}@media(max-width:700px){nav{display:none}.mosaic{grid-template-columns:1fr}.mcard:first-child{grid-row:auto}.before-after,.ba-grid{grid-template-columns:1fr}.booking-section{grid-template-columns:1fr}.tgrid{grid-template-columns:1fr}.frow{grid-template-columns:1fr}}</style></head><body><header><div class="logo">AURA</div><nav><a href="#">Servicios</a><a href="#">Galería</a><a href="#">Resultados</a><a href="#">Contacto</a></nav><button class="btn-rose">Reservar turno</button></header><section class="hero-full"><div class="hero-bg"><img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=1400&q=80" alt="Spa ambiente"></div><div class="hero-content"><div class="hero-eye">Centro de Estética Premium</div><h1>Tu piel,<br>tu ritual,<br><em>tu momento.</em></h1><p>Tratamientos faciales y corporales con tecnología de última generación y productos premium.</p><div class="hbtns"><a href="#" class="btn-r">Reservar mi turno</a><a href="#" class="btn-o">Ver tratamientos</a></div></div></section><div class="stats-bar"><div class="stat"><div class="stat-n">2.400+</div><div class="stat-l">Tratamientos</div></div><div class="stat"><div class="stat-n">98%</div><div class="stat-l">Satisfacción</div></div><div class="stat"><div class="stat-n">8 años</div><div class="stat-l">Experiencia</div></div><div class="stat"><div class="stat-n">5 ★</div><div class="stat-l">Google</div></div></div><section class="services-mosaic"><div class="sm-header"><div class="sm-eye">Nuestros tratamientos</div><div class="sm-h">Cada tratamiento, <em style="font-style:italic;color:var(--rose2)">un ritual.</em></div><p class="sm-sub">Tecnología de última generación combinada con el mejor tacto humano.</p></div><div class="mosaic"><div class="mcard"><img class="mcard-img" src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=700&q=80" alt="Limpieza facial"><div class="mcard-body"><div class="mc-price">Desde $15.000</div><div class="mc-name">Limpieza Facial Profunda</div><div class="mc-desc">Purificación con extracción y máscara hidratante</div></div></div><div class="mcard"><img class="mcard-img" src="https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=700&q=80" alt="Radiofrecuencia"><div class="mcard-body"><div class="mc-price">Desde $22.000</div><div class="mc-name">Radiofrecuencia Facial</div><div class="mc-desc">Firmeza y lifting sin cirugía</div></div></div><div class="mcard"><img class="mcard-img" src="https://images.unsplash.com/photo-1596755389378-c31d21fd1273?w=700&q=80" alt="Masaje"><div class="mcard-body"><div class="mc-price">Desde $18.000</div><div class="mc-name">Masaje Relajante</div><div class="mc-desc">Descontracturante y drenaje linfático</div></div></div></div></section><section class="testi-section"><div class="ts-h">Opiniones de nuestras <em style="font-style:italic;color:var(--rose2)">clientas</em></div><p class="ts-sub">Resultados reales, palabras reales.</p><div class="tgrid"><div class="tcard"><div class="tstars">★★★★★</div><p class="ttext">"La limpieza facial me cambió la piel. Hace meses que no uso base de maquillaje. Resultados increíbles."</p><div class="tauthor"><img class="tav" src="https://randomuser.me/api/portraits/women/22.jpg" alt="Valentina"><div><div class="taname">Valentina M.</div><div class="tarole">Cliente desde 2023</div></div></div></div><div class="tcard"><div class="tstars">★★★★★</div><p class="ttext">"El microblading quedó perfecto. Lucía es una artista. Ya lo recomendé a todas mis amigas y compañeras."</p><div class="tauthor"><img class="tav" src="https://randomuser.me/api/portraits/women/37.jpg" alt="Carla"><div><div class="taname">Carla P.</div><div class="tarole">Cliente desde 2022</div></div></div></div><div class="tcard"><div class="tstars">★★★★★</div><p class="ttext">"El ambiente es precioso y el equipo te hace sentir en casa. La radiofrecuencia superó mis expectativas."</p><div class="tauthor"><img class="tav" src="https://randomuser.me/api/portraits/women/48.jpg" alt="Daniela"><div><div class="taname">Daniela R.</div><div class="tarole">Cliente desde 2024</div></div></div></div></div></section><section class="booking-section"><div class="bs-left"><div class="bsl-h">Reservá tu <em style="font-style:italic;color:var(--rose2)">turno</em></div><p>Elegí el servicio y el horario que mejor se adapte a tu rutina. Confirmamos al instante por WhatsApp.</p><div class="contact-cards"><div class="cc"><div class="cc-icon">📱</div><div><div class="cc-title">WhatsApp</div><div class="cc-sub">11 XXXX-XXXX · Respuesta inmediata</div></div></div><div class="cc"><div class="cc-icon">📍</div><div><div class="cc-title">Ubicación</div><div class="cc-sub">Palermo, Buenos Aires · A 5 min del subte</div></div></div><div class="cc"><div class="cc-icon">🕙</div><div><div class="cc-title">Horario</div><div class="cc-sub">Lunes a Sábado · 9:00 a 20:00</div></div></div></div></div><div class="form-box"><div class="fb-title">Pedí tu turno</div><div class="frow"><div class="fg"><label>Nombre</label><input placeholder="Tu nombre"></div><div class="fg"><label>WhatsApp</label><input placeholder="11 XXXX-XXXX"></div></div><div class="fg"><label>Servicio</label><select><option>Limpieza facial profunda</option><option>Radiofrecuencia facial</option><option>Microblading</option><option>Depilación láser</option><option>Masaje relajante</option></select></div><div class="frow"><div class="fg"><label>Fecha</label><input type="date"></div><div class="fg"><label>Horario</label><select><option>09:00</option><option>10:30</option><option>12:00</option><option>15:00</option><option>16:30</option><option>18:00</option></select></div></div><button class="btn-r" style="width:100%;cursor:pointer;border-radius:8px">Confirmar turno →</button></div></section><footer>© 2026 AURA Centro de Estética · Palermo, Buenos Aires</footer></body></html>`;}
+function getContaxHTML(){return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CONTAX Estudio Contable</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"><style>*{margin:0;padding:0;box-sizing:border-box}:root{--bg:#FAFBFD;--white:#FFFFFF;--slate:#0F172A;--slate2:#1E293B;--blue:#2563EB;--blue2:#3B82F6;--blue3:#93C5FD;--muted:#64748B;--muted2:#94A3B8;--border:#E2E8F0;--border2:#CBD5E1}body{background:var(--bg);color:var(--slate);font-family:'Plus Jakarta Sans',sans-serif;line-height:1.6}header{position:sticky;top:0;background:rgba(250,251,253,.96);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 5vw;height:68px;display:flex;align-items:center;justify-content:space-between;z-index:100}.logo{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:1.2rem;letter-spacing:-.03em;color:var(--slate)}.logo span{color:var(--blue)}nav a{color:var(--muted);text-decoration:none;font-size:.8rem;margin-left:1.5rem;font-weight:500;transition:color .2s}nav a:hover{color:var(--blue)}.hbtn{background:var(--blue);color:white;border:none;padding:10px 22px;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s}.hbtn:hover{background:var(--blue2);transform:translateY(-1px)}.hero-section{padding:5rem 5vw;display:grid;grid-template-columns:1.1fr .9fr;gap:5rem;align-items:center;min-height:85vh}.hero-left .badge{display:inline-flex;align-items:center;gap:.5rem;background:#EFF6FF;color:var(--blue);border:1px solid #BFDBFE;font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border-radius:100px;margin-bottom:1.5rem}.hero h1{font-size:clamp(2rem,4vw,3.2rem);font-weight:700;letter-spacing:-.04em;line-height:1.1;margin-bottom:1.2rem;color:var(--slate)}.hero h1 span{color:var(--blue)}.hero p{color:var(--muted);font-size:1rem;line-height:1.8;margin-bottom:2rem;max-width:480px}.hbtns{display:flex;gap:.75rem;flex-wrap:wrap}.btn-b{background:var(--blue);color:white;border:none;padding:13px 28px;border-radius:10px;font-size:.88rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif;box-shadow:0 4px 16px rgba(37,99,235,.25)}.btn-b:hover{background:var(--blue2);transform:translateY(-1px)}.btn-o{background:var(--white);color:var(--slate2);border:1.5px solid var(--border2);padding:13px 28px;border-radius:10px;font-size:.88rem;font-weight:500;cursor:pointer;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif}.btn-o:hover{border-color:var(--blue);color:var(--blue)}.trust-items{display:flex;flex-wrap:wrap;gap:1.5rem;margin-top:2.5rem}.ti{display:flex;align-items:center;gap:.6rem;font-size:.8rem;color:var(--muted);font-weight:500}.ti-icon{width:20px;height:20px;background:#EFF6FF;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;flex-shrink:0}.hero-right{position:relative}.prof-card{background:var(--white);border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:0 20px 60px rgba(15,23,42,.08)}.prof-img{height:280px;overflow:hidden}.prof-img img{width:100%;height:100%;object-fit:cover}.prof-body{padding:1.75rem}.prof-name{font-size:1.1rem;font-weight:700;color:var(--slate);margin-bottom:.2rem}.prof-title{font-size:.82rem;color:var(--blue);font-weight:500;margin-bottom:1rem}.prof-badges{display:flex;flex-wrap:wrap;gap:.4rem}.pbadge{font-size:.68rem;background:#F1F5F9;color:var(--muted);padding:4px 10px;border-radius:6px;font-weight:500}.stat-cards{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:.75rem}.sc{background:#F8FAFC;border:1px solid var(--border);border-radius:12px;padding:1rem;text-align:center}.sc-n{font-size:1.3rem;font-weight:700;color:var(--blue)}.sc-l{font-size:.68rem;color:var(--muted2);margin-top:.1rem}.services-section{padding:5rem 5vw;background:var(--slate2)}.ss-eye{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--blue3);margin-bottom:.75rem}.ss-h{font-size:clamp(1.8rem,3vw,2.5rem);font-weight:700;letter-spacing:-.03em;margin-bottom:.5rem;color:#F1F5F9}.ss-sub{color:#64748B;font-size:.88rem;margin-bottom:2.5rem}.srv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}.srv-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:1.75rem;transition:all .3s}.srv-card:hover{background:rgba(255,255,255,.07);border-color:rgba(37,99,235,.3);transform:translateY(-2px)}.srv-num{font-size:2rem;font-weight:800;color:rgba(37,99,235,.25);font-family:'Plus Jakarta Sans',sans-serif;margin-bottom:.75rem;line-height:1}.srv-name{font-size:.95rem;font-weight:600;color:#F1F5F9;margin-bottom:.4rem}.srv-desc{font-size:.8rem;color:#64748B;line-height:1.6}.process-section{padding:5rem 5vw;background:var(--bg)}.ps-eye{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--blue);margin-bottom:.75rem}.ps-h{font-size:clamp(1.8rem,3vw,2.5rem);font-weight:700;letter-spacing:-.03em;margin-bottom:.5rem}.ps-sub{color:var(--muted);font-size:.88rem;margin-bottom:3rem}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}.step{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:1.5rem;position:relative}.step::before{content:attr(data-n);position:absolute;top:1rem;right:1.25rem;font-size:2.5rem;font-weight:800;color:#EFF6FF;font-family:'Plus Jakarta Sans',sans-serif;line-height:1}.step-icon{font-size:1.5rem;margin-bottom:.75rem}.step-title{font-size:.92rem;font-weight:600;color:var(--slate);margin-bottom:.4rem}.step-desc{font-size:.78rem;color:var(--muted);line-height:1.6}.testi-section{padding:5rem 5vw;background:var(--white);border-top:1px solid var(--border)}.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:2rem}.tcard{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:1.75rem}.tstars{color:var(--blue);margin-bottom:.75rem;letter-spacing:2px;font-size:.85rem}.ttext{font-size:.85rem;color:var(--muted);line-height:1.75;margin-bottom:1.25rem}.tauthor{display:flex;align-items:center;gap:.75rem}.tav{width:38px;height:38px;border-radius:50%;object-fit:cover}.taname{font-size:.8rem;font-weight:600;color:var(--slate)}.tarole{font-size:.72rem;color:var(--muted2)}.contact-section{padding:5rem 5vw;background:var(--slate2)}.cs-h{font-size:clamp(1.8rem,3vw,2.5rem);font-weight:700;letter-spacing:-.03em;color:#F1F5F9;margin-bottom:.5rem}.cs-sub{color:#64748B;font-size:.88rem;margin-bottom:3rem}.cs-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:3rem;align-items:start}.cs-info{display:flex;flex-direction:column;gap:1rem}.ci{display:flex;align-items:center;gap:1rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:1rem 1.25rem}.ci-icon{width:40px;height:40px;background:rgba(37,99,235,.2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}.ci-title{font-size:.85rem;font-weight:600;color:#E2E8F0}.ci-sub{font-size:.75rem;color:#475569}.form-box{background:var(--bg);border-radius:16px;padding:2.5rem}.fb-h{font-size:1.1rem;font-weight:700;color:var(--slate);margin-bottom:1.5rem}.frow{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.fg{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1rem}.fg label{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500}.fg input,.fg select,.fg textarea{background:var(--white);border:1.5px solid var(--border);color:var(--slate);padding:11px 14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.88rem;outline:none;width:100%;border-radius:8px;transition:border-color .2s}.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1)}footer{border-top:1px solid var(--border);padding:2.5rem 5vw;display:flex;justify-content:space-between;align-items:center;background:var(--bg);flex-wrap:wrap;gap:1rem}.footer-logo{font-weight:700;font-size:1rem;color:var(--slate)}.footer-logo span{color:var(--blue)}.footer-p{color:var(--muted2);font-size:.78rem}@media(max-width:800px){.hero-section{grid-template-columns:1fr}.cs-grid{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.tgrid{grid-template-columns:1fr}nav{display:none}.frow{grid-template-columns:1fr}}</style></head><body><header><div class="logo">CON<span>TAX</span></div><nav><a href="#">Servicios</a><a href="#">El estudio</a><a href="#">Proceso</a><a href="#">Contacto</a></nav><button class="hbtn">Consulta gratis →</button></header><section class="hero-section"><div class="hero-left"><div class="badge">Estudio Contable · 15 años de experiencia</div><h1>Más claridad.<br>Menos estrés.<br><span>Mejor contador.</span></h1><p>Asesoramos a pymes, autónomos y emprendedores con transparencia, precisión y comunicación directa. Sin letra chica.</p><div class="hbtns"><button class="btn-b">Consulta gratuita</button><button class="btn-o">Ver servicios</button></div><div class="trust-items"><div class="ti"><div class="ti-icon">✓</div>+200 clientes</div><div class="ti"><div class="ti-icon">✓</div>Respuesta en 24h</div><div class="ti"><div class="ti-icon">✓</div>Matrícula FACPCE</div></div></div><div class="hero-right"><div class="prof-card"><div class="prof-img"><img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=600&q=80" alt="Contador"></div><div class="prof-body"><div class="prof-name">Lic. Martín Gómez</div><div class="prof-title">Contador Público Nacional · UBA</div><div class="prof-badges"><span class="pbadge">📍 Pilar, Bs As</span><span class="pbadge">✓ AFIP Certificado</span><span class="pbadge">📊 +15 años</span></div><div class="stat-cards"><div class="sc"><div class="sc-n">+200</div><div class="sc-l">Clientes activos</div></div><div class="sc"><div class="sc-n">100%</div><div class="sc-l">Satisfacción</div></div></div></div></div></div></section><section class="services-section"><div class="ss-eye">Lo que hacemos</div><div class="ss-h">Todos los servicios<br>que necesitás</div><p class="ss-sub">Sin tercerizados. Cada tarea la hacemos nosotros directamente.</p><div class="srv-grid"><div class="srv-card"><div class="srv-num">01</div><div class="srv-name">Liquidación de impuestos</div><div class="srv-desc">IVA, Ganancias, Bienes Personales, Ingresos Brutos. Presentaciones mensuales y anuales sin errores.</div></div><div class="srv-card"><div class="srv-num">02</div><div class="srv-name">Monotributo</div><div class="srv-desc">Alta, recategorización, bajas y asesoramiento continuo para optimizar tu categoría fiscal.</div></div><div class="srv-card"><div class="srv-num">03</div><div class="srv-name">Constitución de empresas</div><div class="srv-desc">SAS, SRL, SA. Te guiamos desde el análisis inicial hasta la inscripción completa.</div></div><div class="srv-card"><div class="srv-num">04</div><div class="srv-name">Asesoramiento contable</div><div class="srv-desc">Balances, estados contables y análisis financiero para tomar decisiones con información real.</div></div></div></section><section class="testi-section"><div class="ps-h">Clientes que <span style="color:var(--blue)">confían en nosotros</span></div><p class="ps-sub" style="color:var(--muted);font-size:.88rem;margin-top:.5rem">Lo que dicen quienes trabajan con nosotros hace años</p><div class="tgrid"><div class="tcard"><div class="tstars">★★★★★</div><p class="ttext">"Llevo 6 años trabajando con Martín. Me simplificó la vida completamente. Antes vivía con el estrés de los impuestos, ahora no pienso en eso."</p><div class="tauthor"><img class="tav" src="https://randomuser.me/api/portraits/men/22.jpg" alt="cliente"><div><div class="taname">Alejandro B.</div><div class="tarole">Pyme · 6 años cliente</div></div></div></div><div class="tcard"><div class="tstars">★★★★★</div><p class="ttext">"Me ayudó a constituir la empresa en tiempo récord. Explicó todo con palabras simples y sin vueltas. Excelente profesional."</p><div class="tauthor"><img class="tav" src="https://randomuser.me/api/portraits/women/61.jpg" alt="cliente"><div><div class="taname">Natalia M.</div><div class="tarole">Emprendedora · 3 años cliente</div></div></div></div><div class="tcard"><div class="tstars">★★★★★</div><p class="ttext">"La primera consulta fue gratuita y ya me dio herramientas concretas. Desde entonces lo recomiendo a todos mis colegas."</p><div class="tauthor"><img class="tav" src="https://randomuser.me/api/portraits/men/73.jpg" alt="cliente"><div><div class="taname">Héctor R.</div><div class="tarole">Autónomo · 4 años cliente</div></div></div></div></div></section><section class="contact-section"><div class="cs-h">Consultá <span style="color:var(--blue3)">gratis</span> hoy</div><p class="cs-sub">Primera consulta sin cargo. Respondemos en menos de 24 horas.</p><div class="cs-grid"><div class="cs-info"><div class="ci"><div class="ci-icon">📱</div><div><div class="ci-title">WhatsApp directo</div><div class="ci-sub">11 XXXX-XXXX · La forma más rápida</div></div></div><div class="ci"><div class="ci-icon">✉️</div><div><div class="ci-title">Email</div><div class="ci-sub">estudio@contax.com.ar</div></div></div><div class="ci"><div class="ci-icon">📍</div><div><div class="ci-title">Pilar, Buenos Aires</div><div class="ci-sub">Reuniones presenciales o por Zoom</div></div></div><div class="ci"><div class="ci-icon">🕘</div><div><div class="ci-title">Horario de atención</div><div class="ci-sub">Lunes a Viernes · 9:00 a 18:00</div></div></div></div><div class="form-box"><div class="fb-h">Envianos tu consulta</div><div class="frow"><div class="fg"><label>Nombre</label><input placeholder="Tu nombre"></div><div class="fg"><label>WhatsApp</label><input placeholder="11 XXXX-XXXX"></div></div><div class="fg"><label>¿Qué necesitás?</label><select><option>Monotributo / AFIP</option><option>Liquidación de impuestos</option><option>Constitución de empresa</option><option>Asesoramiento contable</option><option>Otro</option></select></div><div class="fg"><label>Contanos tu situación</label><textarea rows="3" placeholder="Brevemente, qué te preocupa o qué necesitás resolver..."></textarea></div><button class="btn-b" style="width:100%;cursor:pointer;border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif">Enviar consulta →</button></div></div></section><footer><div class="footer-logo">CON<span>TAX</span></div><p class="footer-p">© 2026 · Estudio Contable Independiente · Pilar, Buenos Aires</p></footer></body></html>`;}
+function getForzaHTML(){return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FORZA Entrenamiento Personal</title><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"><style>*{margin:0;padding:0;box-sizing:border-box}:root{--bg:#080808;--surf:#111111;--g:#F59E0B;--g2:#FBBF24;--g3:#FDE68A;--cream:#FFF8F0;--muted:#6B7280;--border:rgba(245,158,11,.15)}body{background:var(--bg);color:var(--cream);font-family:'DM Sans',sans-serif;line-height:1.6}header{position:sticky;top:0;background:rgba(8,8,8,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 5vw;height:68px;display:flex;align-items:center;justify-content:space-between;z-index:100}.logo{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:.1em;color:var(--g)}nav a{color:var(--muted);text-decoration:none;font-size:.78rem;margin-left:1.5rem;letter-spacing:.08em;text-transform:uppercase;transition:color .2s}nav a:hover{color:var(--g2)}.hbtn{background:var(--g);color:#080808;border:none;padding:9px 22px;border-radius:4px;font-size:.78rem;font-weight:700;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;font-family:'DM Sans',sans-serif}.hero-cinematic{position:relative;height:100vh;overflow:hidden;display:flex;align-items:flex-end}.hero-img{position:absolute;inset:0}.hero-img img{width:100%;height:100%;object-fit:cover;filter:brightness(.5)}.hero-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,#080808 0%,rgba(8,8,8,.5) 50%,transparent 100%)}.hero-text{position:relative;z-index:1;padding:4rem 5vw;width:100%}.hero-label{font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;color:var(--g);margin-bottom:1rem;display:flex;align-items:center;gap:.75rem}.hero-label::before{content:'';width:30px;height:2px;background:var(--g)}.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(5rem,14vw,12rem);letter-spacing:.04em;line-height:.88;margin-bottom:1.5rem}.hero h1 em{font-style:normal;color:var(--g);display:block}.hero-sub{color:rgba(255,248,240,.55);font-size:1rem;max-width:500px;margin-bottom:2.5rem;line-height:1.7}.hero-btns{display:flex;gap:1rem;flex-wrap:wrap}.btn-y{background:var(--g);color:#080808;border:none;padding:15px 36px;border-radius:4px;font-size:.85rem;font-weight:700;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;transition:all .25s;font-family:'DM Sans',sans-serif;display:inline-flex;align-items:center;gap:.5rem}.btn-y:hover{background:var(--g2);transform:translateY(-2px)}.btn-w{background:transparent;color:var(--cream);border:1.5px solid rgba(255,255,255,.2);padding:15px 36px;border-radius:4px;font-size:.85rem;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;transition:all .25s;font-family:'DM Sans',sans-serif}.btn-w:hover{border-color:var(--g);color:var(--g)}.stats-strip{background:var(--g);padding:1.25rem 5vw;display:flex;gap:3rem;justify-content:center;flex-wrap:wrap}.ss-n{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:#080808;letter-spacing:.05em}.ss-l{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(8,8,8,.6);margin-top:.1rem}.about-section{padding:5rem 5vw;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;background:var(--surf)}.about-img{position:relative}.about-img img{width:100%;height:400px;object-fit:cover;border-radius:4px;filter:grayscale(20%)}.about-badge{position:absolute;bottom:-1rem;right:-1rem;background:var(--g);color:#080808;padding:1rem 1.25rem;border-radius:4px;text-align:center}.ab-n{font-family:'Bebas Neue',sans-serif;font-size:2rem}.ab-l{font-size:.65rem;letter-spacing:.1em;text-transform:uppercase}.about-text .sec-eye{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--g);margin-bottom:.75rem}.about-text h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,5vw,4rem);letter-spacing:.04em;line-height:.95;margin-bottom:1.25rem}.about-text p{color:var(--muted);font-size:.9rem;line-height:1.8;margin-bottom:1.5rem}.creds{display:flex;flex-wrap:wrap;gap:.5rem}.cred-badge{font-size:.72rem;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2);color:var(--g3);padding:5px 12px;border-radius:4px;letter-spacing:.04em}.programs{padding:5rem 5vw;background:var(--bg)}.prog-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:2.5rem;flex-wrap:wrap;gap:1rem}.ph-left .sec-eye{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--g);margin-bottom:.5rem}.ph-left h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,5vw,4rem);letter-spacing:.04em;line-height:.95}.prog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem}.pcard{border:1px solid var(--border);border-radius:4px;overflow:hidden;transition:all .3s;position:relative}.pcard:hover{border-color:var(--g);transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.5)}.pcard-img{height:200px;overflow:hidden}.pcard-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s;filter:brightness(.7)}.pcard:hover .pcard-img img{transform:scale(1.05)}.pcard-body{padding:1.5rem;background:var(--surf)}.pc-label{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--g);font-weight:600;margin-bottom:.4rem}.pc-name{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:.04em;margin-bottom:.4rem;line-height:1}.pc-desc{font-size:.8rem;color:var(--muted);line-height:1.6;margin-bottom:.75rem}.pc-price{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--g);letter-spacing:.04em}.results-section{padding:5rem 5vw;background:var(--surf)}.rs-eye{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--g);margin-bottom:.75rem}.rs-h{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,5vw,4rem);letter-spacing:.04em;line-height:.95;margin-bottom:.5rem}.rs-sub{color:var(--muted);font-size:.88rem;margin-bottom:2.5rem}.results-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}.rcard{border-radius:4px;overflow:hidden;position:relative}.rcard-img{height:280px;overflow:hidden}.rcard-img img{width:100%;height:100%;object-fit:cover;filter:grayscale(30%)}.rcard-body{position:absolute;bottom:0;left:0;right:0;padding:1.25rem;background:linear-gradient(to top,rgba(8,8,8,.95),transparent)}.rc-badge{display:inline-block;background:var(--g);color:#080808;font-size:.65rem;font-weight:700;padding:3px 9px;border-radius:2px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.4rem}.rc-name{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:.05em}.rc-detail{font-size:.75rem;color:rgba(255,248,240,.5)}.cta-section{padding:6rem 5vw;text-align:center;background:var(--bg);position:relative;overflow:hidden}.cta-bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(245,158,11,.06),transparent);pointer-events:none}.cta-section h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,8vw,7rem);letter-spacing:.04em;line-height:.9;margin-bottom:1.5rem;position:relative;z-index:1}.cta-section h2 em{font-style:normal;color:var(--g)}.cta-section p{color:var(--muted);font-size:1rem;max-width:440px;margin:0 auto 2.5rem;position:relative;z-index:1}.wa-btn{display:inline-flex;align-items:center;gap:.75rem;background:linear-gradient(135deg,#25D366,#128C7E);color:white;text-decoration:none;padding:18px 40px;border-radius:4px;font-size:.9rem;font-weight:700;transition:all .25s;letter-spacing:.06em;text-transform:uppercase;position:relative;z-index:1}.wa-btn:hover{transform:translateY(-3px);box-shadow:0 20px 40px rgba(37,211,102,.3)}footer{border-top:1px solid var(--border);padding:2rem 5vw;text-align:center;color:var(--muted);font-size:.78rem}@media(max-width:700px){nav{display:none}.about-section{grid-template-columns:1fr}.results-grid{grid-template-columns:1fr 1fr}.prog-grid{grid-template-columns:1fr}}</style></head><body><header><div class="logo">FORZA</div><nav><a href="#">Programas</a><a href="#">Resultados</a><a href="#">El coach</a><a href="#">Contacto</a></nav><button class="hbtn">Empezar ahora</button></header><div class="hero-cinematic"><div class="hero-img"><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1400&q=80" alt="Gym training"></div><div class="hero-text"><div class="hero-label">Entrenamiento Personal</div><h1>TU MEJOR<br><em>VERSIÓN</em></h1><p class="hero-sub">Entrenamiento personalizado diseñado para tu cuerpo, tus metas y tu ritmo de vida real.</p><div class="hero-btns"><a href="https://wa.me/5491173930035" class="btn-y"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>Consulta gratis</a><button class="btn-w">Ver programas</button></div></div></div><div class="stats-strip"><div class="ss"><div class="ss-n">+80</div><div class="ss-l">Alumnos</div></div><div class="ss"><div class="ss-n">5 AÑOS</div><div class="ss-l">Experiencia</div></div><div class="ss"><div class="ss-n">100%</div><div class="ss-l">Personalizado</div></div><div class="ss"><div class="ss-n">★ 5.0</div><div class="ss-l">Google</div></div></div><section class="about-section"><div class="about-img"><img src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=600&q=80" alt="Coach fitness"><div class="about-badge"><div class="ab-n">5</div><div class="ab-l">Años de experiencia</div></div></div><div class="about-text"><div class="sec-eye">El coach</div><h2>MAXI<br>FERRARI</h2><p>Entrenador personal certificado con más de 5 años transformando cuerpos y mentalidades. Me especializo en planes 100% individualizados, sin rutinas genéricas.</p><p>Mi método combina ciencia del ejercicio, nutrición práctica y acompañamiento constante para que alcances resultados reales, no temporales.</p><div class="creds"><span class="cred-badge">🏋️ Certificado NSCA</span><span class="cred-badge">🥗 Nutrición Deportiva</span><span class="cred-badge">📱 Online y presencial</span></div></div></section><section class="programs"><div class="prog-header"><div class="ph-left"><div class="sec-eye">Lo que ofrezco</div><h2>PROGRAMAS<br>A MEDIDA</h2></div></div><div class="prog-grid"><div class="pcard"><div class="pcard-img"><img src="https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=600&q=80" alt="Presencial"></div><div class="pcard-body"><div class="pc-label">Presencial</div><div class="pc-name">One on One</div><div class="pc-desc">Sesiones 1:1 con seguimiento técnico en tiempo real. Resultados desde la primera semana.</div><div class="pc-price">Desde $25.000/mes</div></div></div><div class="pcard"><div class="pcard-img"><img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?w=600&q=80" alt="Online"></div><div class="pcard-body"><div class="pc-label">Online</div><div class="pc-name">Plan Digital</div><div class="pc-desc">Rutinas semanales + nutrición por app. Seguimiento por WhatsApp todos los días.</div><div class="pc-price">Desde $12.000/mes</div></div></div><div class="pcard"><div class="pcard-img"><img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&q=80" alt="Intensivo"></div><div class="pcard-body"><div class="pc-label">Intensivo</div><div class="pc-name">30 Días</div><div class="pc-desc">Resultados visibles en un mes. Para eventos, bodas o metas puntuales. Máxima intensidad.</div><div class="pc-price">Desde $35.000</div></div></div></div></section><section class="results-section"><div class="rs-eye">Resultados reales</div><div class="rs-h">Lo que logran<br>mis alumnos</div><p class="rs-sub">Sin filtros, sin Photoshop. Trabajo real, resultados reales.</p><div class="results-grid"><div class="rcard"><div class="rcard-img"><img src="https://images.unsplash.com/photo-1594381898411-846e7d193883?w=600&q=80" alt="resultado"></div><div class="rcard-body"><div class="rc-badge">-12 KG</div><div class="rc-name">SEBASTIÁN, 34</div><div class="rc-detail">Plan presencial · 3 meses</div></div></div><div class="rcard"><div class="rcard-img"><img src="https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=600&q=80" alt="resultado"></div><div class="rcard-body"><div class="rc-badge">+FUERZA</div><div class="rc-name">LUCÍA, 28</div><div class="rc-detail">Plan online · 2 meses</div></div></div><div class="rcard"><div class="rcard-img"><img src="https://images.unsplash.com/photo-1549060279-7e168fcee0c2?w=600&q=80" alt="resultado"></div><div class="rcard-body"><div class="rc-badge">-8 KG</div><div class="rc-name">ROBERTO, 45</div><div class="rc-detail">Plan intensivo · 30 días</div></div></div></div></section><section class="cta-section"><div class="cta-bg"></div><h2>¿EMPEZAMOS<br><em>ESTA SEMANA?</em></h2><p>Primera sesión o llamada de diagnóstico sin cargo. Sin compromiso, sin trampa. Solo resultados.</p><a href="https://wa.me/5491173930035?text=Hola!%20Vi%20FORZA%20y%20quiero%20empezar." class="wa-btn"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>Escribime por WhatsApp</a></section><footer>© 2026 FORZA Entrenamiento Personal · Por Maxi Ferrari</footer></body></html>`;}
+
+/* ── PORTFOLIO RENDER ── */
+let portFilter='all';
+function filterPort(cat,btn){
+  portFilter=cat;
+  document.querySelectorAll('.ptab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderPort();
+}
+function renderPort(){
+  const grid=document.getElementById('portGrid');
+  const items=PORTFOLIO.filter(p=>portFilter==='all'||p.cat===portFilter);
+  if(!items.length){grid.innerHTML='<div class="port-empty">No hay proyectos en esta categoría. <a href="#contacto" style="color:var(--violet3)">¿Querés ser el primero?</a></div>';return}
+  grid.innerHTML=items.map((p,i)=>`
+    <div class="port-card" style="animation-delay:${i*0.05}s">
+      <div class="port-preview" style="background:${p.bg};padding:0">
+        <img src="${p.img}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;opacity:.85;transition:opacity .3s" onerror="this.style.display='none'">
+        <div class="port-overlay">
+          <div style="text-align:center">
+            <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.85rem;color:white;margin-bottom:.5rem">${p.name}</div>
+            <button class="port-view-btn" onclick="openModal(${p.id})">Ver demo en vivo →</button>
+          </div>
+        </div>
+      </div>
+      <div class="port-body">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.4rem">
+          <div class="port-cat">${p.rubro}</div>
+          <span style="font-size:.75rem;font-weight:700;color:var(--cyan);font-family:'Space Grotesk',sans-serif">${p.price}</span>
+        </div>
+        <div class="port-name">${p.name}</div>
+        <div class="port-desc">${p.desc}</div>
+        <div class="port-tags">${p.tags.map(t=>`<span class="port-tag">${t}</span>`).join('')}</div>
+      </div>
+    </div>
+  `).join('');
+}
+renderPort();
+
+/* ── MODAL ── */
+function openModal(id){
+  const p=PORTFOLIO.find(x=>x.id===id);
+  if(!p) return;
+  const modal=document.getElementById('demoModal');
+  document.getElementById('modalTitle').textContent=p.name;
+  document.getElementById('modalSub').textContent=p.rubro+' · '+p.price;
+  const frame=document.getElementById('demoFrame');
+  frame.srcdoc=getDemoHTML(p.html);
+  modal.style.display='flex';
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  const modal=document.getElementById('demoModal');
+  modal.style.display='none';
+  document.getElementById('demoFrame').srcdoc='';
+  document.body.style.overflow='';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+/* ── PLAN SELECT FROM PRICING ── */
+function selectPlan(plan){
+  document.getElementById('packageSelect').value=plan;
+  document.getElementById('contacto').scrollIntoView({behavior:'smooth'});
+}
+
+/* ── CONTACT FORM ── */
+function submitContact(e){
+e.preventDefault();
+
+const form = e.target;
+
+const nombre = form.querySelectorAll('input')[0].value;
+const whatsapp = form.querySelectorAll('input')[1].value;
+const negocio = form.querySelectorAll('input')[2].value;
+
+const selects = form.querySelectorAll('select');
+
+const rubro = selects[0].value;
+const paquete = selects[1].value;
+const estadoWeb = selects[2].value;
+
+const mensaje = `Hola Vexor Studio 👋
+
+Quiero recibir mi propuesta visual sin compromiso.
+
+👤 Nombre: ${nombre}
+📱 WhatsApp: ${whatsapp}
+🏢 Negocio: ${negocio}
+📂 Rubro: ${rubro}
+💼 Paquete: ${paquete}
+🌐 Estado actual: ${estadoWeb}`;
+
+window.open(
+`https://wa.me/5491173930035?text=${encodeURIComponent(mensaje)}`,
+'_blank'
+);
+}
+
+
+/* ── SMOOTH SCROLL ── */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}
+  });
+});
+</script>
+</body>
+</html>
